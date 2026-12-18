@@ -6,6 +6,8 @@
 >
 > **最新实跑**：已在 AStudio 桌面端选用 `Spark-X2.6 High` 原生加载 `logbook-editor`，把真实试投 T08 写入第二期：**7 张角色卡、18 条引文逐字通过、0 错误 0 提醒**。新一期已公开发布并验证：[航海日志 · 第二期（公开访问）](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html)。证据与产物在 [`submission/native-run/`](submission/native-run/) 与 [`submission/evidence/`](submission/evidence/)。
 
+**v1.5 更新：现场人气应援「点亮灯塔」。** 新增手机应援墙 `/cheer`（局域网公开）：可给喜欢的每支队伍各点一盏灯，点亮后按钮变「已点亮」、金色火光反馈、计数实时更新，浏览器记住已点过的队；投屏页 `/show` 底部新增实时「人气灯塔榜」，显示前三名、各队灯数、全场总灯数，新灯到来会闪光；值班台每队显示 ✦ 灯数并新增「应援墙 ↗」入口。点灯数据独立存于 `day-01.json` 的 `cheers`，不污染投稿、校验、导出与稿号；旧数据自动兼容。**这是现场人气互动，不是专业评审投票**：仅客户端 localStorage 做每浏览器每队一次，无账号/防刷，不应用于正式评奖。
+
 **v1.4 更新：现场投屏、稿件检索与撤回。** 新增本机投屏页 `/show`：巨大离线二维码 + 实时统计（每 2 秒刷新）+ 最新来稿滚动 + 全屏投影，可直接把笔记本接投影仪。值班台顶部加「投屏展示 ↗」；来稿流水加关键词搜索（队名/队号/稿号/项目/原文）与「只看每队最新主线」；每份稿件可「撤回」（仅本机、需确认、软删除到 `deleted_submissions`、稿号不复用、导出实时排除）。
 
 **v1.3 更新：现场收稿有了离线二维码。** 值班台入口右侧直接显示手机投稿二维码缩略图，点开大图弹层，可复制链接或下载 PNG；每支队伍右侧另有「QR」按钮，生成已自动预填该队队名的专属二维码/链接，方便单独催稿或投给大屏。二维码由随技能内置的纯 Python `segno 1.6.6`（BSD-3-Clause）在本机 `/api/qr.png` 实时生成——不装包、不调用外网二维码服务、不在线也要能用。主持人电脑仍需在能跑收稿台的笔记本上；打不开时先查同一 WiFi 与 Windows 防火墙。
@@ -37,7 +39,7 @@ python skill/logbook-editor/scripts/desk_server.py \
   --site demo/index.html --host 0.0.0.0 --port 8787
 ```
 
-然后：本机打开 `http://127.0.0.1:8787/desk` 看值班台，`http://127.0.0.1:8787/show` 看投屏页，`http://127.0.0.1:8787/submit` 预览投稿页；同一 WiFi 的手机访问启动信息里打印的 `http://<局域网IP>:8787/submit`。按 `Ctrl+C` 停止。**演示数据为虚构示例**：初始是 7 支报名队（6 支已交 6 稿、1 支待交）；当前工作区的 `demo/desk-data/day-01.json` 保留了一条在本机投稿页真实试投的记录——T08「如我所书解集」（项目：航海日志）的 S07，所以现在统计为 8 支报名、7 支已交 7 稿、1 支待交。它属于试用记录，尚未写进演示样刊的 6 张角色卡；不要当真实赛果发布。
+然后：本机打开 `http://127.0.0.1:8787/desk` 看值班台，`http://127.0.0.1:8787/show` 看投屏页，`http://127.0.0.1:8787/submit` 预览投稿页；同一 WiFi 的手机访问启动信息里打印的 `http://<局域网IP>:8787/submit`，想为队伍应援则打开 `http://<局域网IP>:8787/cheer`。按 `Ctrl+C` 停止。**演示数据为虚构示例**：初始是 7 支报名队（6 支已交 6 稿、1 支待交）；当前工作区的 `demo/desk-data/day-01.json` 保留了一条在本机投稿页真实试投的记录——T08「如我所书解集」（项目：航海日志）的 S07，所以现在统计为 8 支报名、7 支已交 7 稿、1 支待交；v1.5 实拍时又给 T08 点了一盏真实演示灯（`cheers:{"T08":1}`）。它属于试用记录，不要当真实赛果发布。
 
 值班台入口右侧会出现二维码缩略图；点它看大图，点任意队伍行的「QR」看该队专属码：
 
@@ -50,6 +52,12 @@ python skill/logbook-editor/scripts/desk_server.py \
 | 投屏页 `/show`：大二维码、实时统计、最新来稿滚动 | 值班台搜索「开发」→ 筛出 1 / 7 份，可撤回/复制 |
 |---|---|
 | ![投屏页](preview/show-live.webp) | ![搜索筛选](preview/desk-search.webp) |
+
+v1.5 人气应援（手机端布局在大屏 Chrome 中以居中窄栏呈现；实拍中已为 T08 点了一盏真实演示灯）：
+
+| 应援墙 `/cheer`：手机打开，给喜欢的队伍点灯 | 点灯成功：✦ 已点亮、灯数 +1、回执显示第 1 盏 |
+|---|---|
+| ![应援墙队伍卡](preview/v15-cheer-list.png) | ![点亮成功](preview/v15-cheer-lit.png) |
 
 ## 这个包有什么
 
@@ -81,7 +89,8 @@ logbook_editor/
       ├─ index.template.html         ← H5：图鉴墙/雷达/纹章/大屏巡游/内嵌投稿
       ├─ submit.template.html        ★新增：独立手机投稿页
       ├─ desk.template.html          ★本机收稿值班台（搜索、撤回、投屏入口、二维码）
-      └─ show.template.html          ★v1.4 新增：投屏页（巨大二维码 + 实时统计）
+      ├─ show.template.html          ★v1.4：投屏页（巨大二维码 + 实时统计 + v1.5 人气灯塔榜）
+      └─ cheer.template.html         ★v1.5 新增：手机应援墙（点亮灯塔）
 ```
 
 ## 现场怎么跑：收稿 → 出刊 → 再投稿
@@ -119,6 +128,7 @@ python SCRIPTS/desk_server.py --data-dir work/desk --day 01 \
 - 顶部：场次/日期、实时时钟、**手机投稿入口**一键复制与预览；`--host 0.0.0.0` 时右侧还显示**离线生成的手机投稿二维码缩略图**（点开是大图弹层：复制链接、下载 PNG）。二维码直接编码 `http://<局域网IP>:<端口>/submit`，不经外网服务。
 - 四张统计卡：已报名队伍、今日已交稿、还在憋大招（待交）、收到稿件份数；下方覆盖率进度条。
 - **队伍进度**：每队一行，已交亮绿并显示几稿/最新时间，待交金色虚线；局域网模式下每行有 🔗（复制带正式队名的专属投稿链接）和 **QR**（打开专属二维码弹层，编码 `?team=<队名>` 的预填链接，可下载为 `logbook-qr-Txx.png`），适合针对某队催稿或给大屏投屏。
+- **现场人气应援（v1.5）**：顶部「应援墙 ↗」打开 `/cheer`，每队已收到的灯数显示在状态旁的 `✦ N 灯` 徽标。观众用手机打开 `http://<局域网IP>:8787/cheer`，点「点一盏灯」即可应援；`/show` 底部同步显示前三名与总灯数。灯数只保存在活动数据 `cheers` 对象里，不是投稿、不进导出、不影响校验。无中场重置接口；如需清零，停止服务后由主持人手动将 `cheers` 改为 `{}`（先备份数据）。
 - **待催稿名单**：公布还差哪几队，一键复制带投稿入口的催稿文案；全员交齐会显示 🎉。另有「预登记/现场加队」表单。
 - **来稿流水**：最新在上，每份一张稿纸卡片：稿号、队名/队号、项目、收稿时间、原文逐字、字数、「最新主线」标记、「复制原话」。
 - 每 5 秒自动刷新；可手动刷新；「⇩ 导出 submissions.json」直接下载导出文件。
@@ -148,11 +158,13 @@ python SCRIPTS/build_page.py work/archive-01.json -o work/site/index.html
 |---|---|---|
 | `GET /` | 所有人 | 最新样刊 H5（每次现读 `--site` 文件） |
 | `GET /submit` | 所有人 | 独立投稿页 |
+| `GET /cheer` | 局域网公开 | v1.5 手机应援墙；读取 `/api/state` 并调用 `/api/cheer`，不含稿件原文 |
 | `GET /desk` | **仅本机回环**（远端 403） | 值班台页面 |
 | `GET /show` | **仅本机回环**（远端 403） | 投屏展示页：巨大二维码、实时统计、最新来稿；每 2 秒读取 `/api/state` |
 | `GET /api/health` | 所有人 | `{ok, service:"logbook-desk", version}` 判活 |
 | `GET /api/state` | 所有人 | 公开统计、队名/项目/是否已交/条数/最近时间，**不含原文** |
 | `POST /api/submit` | 局域网公开 | 投稿；推荐 JSON `{team_name, project?, raw_text}`，按归一化队名自动归队或新建；返回 201 与 `submission/team/stats/resolution`（`existing_by_name` / `created_new`；旧 `team_id` 方式仍兼容，返回 `existing_by_id`） |
+| `POST /api/cheer` | 局域网公开 | v1.5 应援点灯；JSON `{team_id:"T08"}`，成功 201 返回 `{team_id, team_name, cheer_count, cheer_total}`；未知/非法队伍 400。每调用一次 +1，单浏览器一次限制在 `/cheer` 的 localStorage，不是服务端反作弊 |
 | `GET /api/desk` | 仅本机 | 值班台用完整快照（含 raw_text，最新在上） |
 | `GET /api/export` | 仅本机 | 导出 `{event, submission_rule, exported_at, submissions}`；含原文 |
 | `GET /api/qr.png?text=...&scale=4..16&download=1` | 仅本机 | 用内置 segno 离线生成标准二维码 PNG（内容 1–1024 字符）；可选附件下载 `logbook-qr.png`；缺参/过长 400 |
@@ -160,9 +172,10 @@ python SCRIPTS/build_page.py work/archive-01.json -o work/site/index.html
 | `POST /api/teams` | 仅本机 | 预登记/加队；幂等，重复队名返回已有队 |
 
 - 队名匹配键：`unicodedata.normalize("NFKC", name) → casefold → 只保留 isalnum 字符`；前端用等效 JS 规则即时预判，最终以服务端响应为准。只输入标点/emoji/空白的 `team_name` 返回 400 + `field:"team_name"`。`project` 为空沿用老队已有项目，非空则更新；归档里的 `submission.team_name` 永远是正式队名，原文 `raw_text` 不改写。
+- 应援数据：`day-NN.json` 的 `cheers` 为 `{队号: 灯数}`，例如 `{"T08":1}`；`/api/state`、`/api/desk` 每队附 `cheer_count`，顶层附 `cheer_total`；`/api/export` 的 submissions/格式不变。旧数据文件没有 `cheers` 时自动视为全 0。应援 POST 公开到局域网且无账号/IP 频控，只适合可信现场氛围互动；不要用它决定正式名次或奖品。
 - 请求体上限 64KB；`raw_text` 8–3000 字，`team_name` 1–30 字，`project` 0–80 字；JSON 错误/字段错误均有中文消息与 `field`。使用标准库 `ThreadingHTTPServer` + `RLock` + 原子写；无外呼。
 - **依赖说明**：全部业务脚本只用 Python 标准库；唯一第三方组件是内置在 `skill/logbook-editor/vendor/segno/` 的纯 Python `segno 1.6.6`（BSD-3-Clause，源码未修改，许可证 `vendor/LICENSE-segno.txt`），仅用于离线生成二维码 PNG，不需要 pip、不需要 Pillow、不联网。打包 exe 时请连同 `vendor/segno` 与 `templates/` 一起收集。
-- **定位是可信局域网工具，不是公网 SaaS**：没有账号、验证码、TLS、防刷/封禁；只应在活动现场的受信 WiFi 或本机使用，不要把端口直接映射公网，也不要在公网反向代理 `/desk`、`/show` 或 `/api/export`。`/api/export`、`/desk`、`/show`、`/api/desk`、`/api/teams`、`/api/qr.png`、`DELETE /api/submissions/<稿号>` 的设计边界是回环来源；`/api/submit`、`/api/teams` 的队名等字段只存 JSON 不执行，前端一律转义/文本节点渲染防 XSS。撤回是软删除，只应在用户确认后操作；不要批量清理或撤回用户没要求撤回的稿件。
+- **定位是可信局域网工具，不是公网 SaaS**：没有账号、验证码、TLS、防刷/封禁；只应在活动现场的受信 WiFi 或本机使用，不要把端口直接映射公网，也不要在公网反向代理 `/desk`、`/show` 或 `/api/export`。`/api/export`、`/desk`、`/show`、`/api/desk`、`/api/teams`、`/api/qr.png`、`DELETE /api/submissions/<稿号>` 的设计边界是回环来源；`/api/submit`、`/api/cheer` 面向现场手机公开，队名等字段只存 JSON 不执行，前端一律转义/文本节点渲染防 XSS。`/api/cheer` 无服务端限流/账号，只用于现场氛围互动，不用于正式评奖。撤回是软删除，只应在用户确认后操作；不要批量清理或撤回用户没要求撤回的稿件。
 - 收稿台不做 OCR：照片/手写稿仍由环境的 OCR MCP 转文字后粘贴进 `raw_text`（或 Agent 整理后作为 `source_type:"ocr"` 入档）。收稿台只收文字。
 - 不支持跨日自动合并：一天一个 `day-NN.json`，用 `--day 02` 起新文件即可；下一期写完后用 `digest.py` 做外置记忆。
 
@@ -196,6 +209,13 @@ python SCRIPTS/build_page.py work/archive-01.json -o work/site/index.html
 **诚实边界**：`desk_server.py` 是本地/局域网工具，不是公网多租户服务；未做防刷、账号、HTTPS。真机手机同一 WiFi 的局域网访问只在本机通过局域网 IP 请求验证了路由与 403 边界，页面响应式用窄窗口 Chrome 验证；二维码已生成真实 PNG、由内置成熟的 segno 编码库产出并在页面展示/下载，但**未用独立实体手机相机实际扫码识别**（现场请务必提前试扫；打不开先查 WiFi 与防火墙）。AStudio 内的安装、Artifact 发布、TokenPay 三项必做/扫码归因未做。示例统计与角色是虚构演示数据。
 
 ## 已验证什么（本机实测记录）
+
+**v1.5 人气灯塔榜 / 应援墙：**
+
+- ✅ 在保留真实投稿的独立临时副本上 API 回归 **24/24 通过**：健康检查 v1.5；旧数据无 `cheers` 正常迁移全 0、原统计 8 队/7 已交/1 待交/7 稿不变；`/cheer` 本机与局域网 IP 均 200；`POST /api/cheer` 对 T08、T01、待交队 T07 成功并返回累计数与总数；未知队/非法队号/非字符串/缺字段/非对象/坏 JSON 全部 400；20 个并发点灯（T08）全部 201，最终 T08=22、全场=24 精确一致；公开 state 仍无 raw_text；值班台看到灯数；`/api/export` 前后完全一致、无 `cheers` 字段；磁盘 `cheers` 与预期精确相等，teams/submissions 未被改变。
+- ✅ 真实 Chrome（via CUA）实拍：`/cheer` 居中窄栏、灯塔火焰、暖金标题与队伍卡排版正常；实际点击 T08「点一盏灯」→ 按钮变「✦ 已点亮」、T08 显示 `1 盏灯`、排名 `01`、toast「如我所书解集 收到你的第 1 盏灯」。`/show` 实时轮询后底部出现「人气灯塔榜 1 T08 · 如我所书解集 ✦ 1」，右侧 `1 盏灯已点亮`；`/desk` 顶部出现「应援墙 ↗」，T08 行显示 `✦ 1 灯`，原投稿数据、稿件流水不变。实拍注入的是真实演示灯：`demo/desk-data/day-01.json` 现多出 `cheers:{"T08":1}`，其余仍 8 队/7 稿。
+- ✅ 浏览器实测抓到并修复一处真实渲染 bug：`/show` 第二次轮询时重复写已替换的 `#cheerAddr` 导致误报断线；改为直接生成提示后 Ctrl+R 等待多轮轮询，错误横幅不再出现，榜单正常。三套前端脚本最终 `node --check` 通过、服务端 `py_compile` 通过。
+- ⚠️ 边界：清浏览器存储/换浏览器/直接 POST 可重复点灯，没有服务端限流；只做现场趣味人气，不作为官方评奖票数。未实测真实多部实体手机并发点击，仅用真实 Chrome 点击 + 多线程 HTTP 验证后端原子性。公开静态托管第二期是只读 H5，不含此需要本地服务的应援功能。
 
 **v1.4 投屏 / 检索 / 撤回：**
 

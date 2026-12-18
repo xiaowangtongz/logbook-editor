@@ -36,7 +36,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "1.4"
+VERSION = "1.5"
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
 # 随技能一起分发，无需安装、无需联网。
 sys.path.insert(0, str(ROOT / "vendor"))
@@ -119,6 +119,8 @@ class DeskStore:
                 self.data = json.loads(self.data_file.read_text(encoding="utf-8-sig"))
                 if not isinstance(self.data, dict) or not isinstance(self.data.get("teams"), list) or not isinstance(self.data.get("submissions"), list):
                     raise ValueError("根结构应为包含 teams 与 submissions 的对象")
+                if not isinstance(self.data.get("cheers"), dict):
+                    self.data["cheers"] = {}
             except Exception as exc:
                 raise RuntimeError(f"数据文件无法读取或已损坏：{self.data_file}（{exc}）") from exc
             self._sync_counters()
@@ -129,6 +131,7 @@ class DeskStore:
                 "counters": {"team": 1, "submission": 1},
                 "teams": [],
                 "submissions": [],
+                "cheers": {},
             }
             self._persist()
 
@@ -247,10 +250,33 @@ class DeskStore:
             "submissions": len(submissions),
         }
 
+    def add_cheer(self, payload: dict) -> dict:
+        """现场应援：每收到一次点灯，为对应队伍的人气 +1。仅作活动趣味互动，不是专业评审投票。"""
+        if not isinstance(payload, dict):
+            raise DeskError("form", "应援内容格式不对。")
+        tid = payload.get("team_id")
+        if not isinstance(tid, str) or not re.match(r"^T[0-9]{2,4}$", tid.strip()):
+            raise DeskError("team_id", "请选择一支已报名的队伍。")
+        tid = tid.strip()
+        with self.lock:
+            team = next((t for t in self.data["teams"] if t.get("team_id") == tid), None)
+            if team is None:
+                raise DeskError("team_id", "没有找到这支队伍，请刷新页面后再试。")
+            cheers = self.data.setdefault("cheers", {})
+            try:
+                count = int(cheers.get(tid, 0)) + 1
+            except (TypeError, ValueError):
+                count = 1
+            cheers[tid] = count
+            self._persist()
+            total = sum(int(v) for v in cheers.values() if isinstance(v, (int, float)))
+            return {"team_id": tid, "team_name": team.get("team_name"), "cheer_count": count, "cheer_total": total}
+
     def public_state(self) -> dict:
         with self.lock:
             counts = {}
             latest = {}
+            cheers = self.data.get("cheers") if isinstance(self.data.get("cheers"), dict) else {}
             for sub in self.data["submissions"]:
                 tid = sub.get("team_id")
                 counts[tid] = counts.get(tid, 0) + 1
@@ -265,7 +291,9 @@ class DeskStore:
                     "submitted_today": counts.get(tid, 0) > 0,
                     "submission_count": counts.get(tid, 0),
                     "last_submission_at": latest.get(tid),
+                    "cheer_count": max(0, int(cheers.get(tid, 0) or 0)),
                 })
+            cheer_total = sum(t["cheer_count"] for t in teams)
             recent = []
             for sub in list(reversed(self.data["submissions"]))[:8]:
                 recent.append({
@@ -275,7 +303,7 @@ class DeskStore:
                     "received_at": sub.get("received_at"),
                     "length": len(sub.get("raw_text", "")),
                 })
-            return {"ok": True, "service": "logbook-desk", "event": copy.deepcopy(self.data["event"]), "stats": self._stats(), "teams": teams, "recent": recent}
+            return {"ok": True, "service": "logbook-desk", "event": copy.deepcopy(self.data["event"]), "stats": self._stats(), "teams": teams, "recent": recent, "cheer_total": cheer_total}
 
     def desk_snapshot(self) -> dict:
         with self.lock:
@@ -402,6 +430,14 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self._send(200, data, "text/html; charset=utf-8")
                 return
+            if path in ("/cheer", "/cheer/"):
+                try:
+                    data = (TEMPLATES / "cheer.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>应援页模板缺失。</p>")
+                    return
+                self._send(200, data, "text/html; charset=utf-8")
+                return
             if path in ("/desk", "/desk/"):
                 if self._forbid_remote():
                     return
@@ -504,6 +540,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path == "/api/submit":
                 result = self.server.store.add_submission(payload)
+                self._json(201, {"ok": True, **result})
+                return
+            if path == "/api/cheer":
+                result = self.server.store.add_cheer(payload)
                 self._json(201, {"ok": True, **result})
                 return
             if path == "/api/teams":

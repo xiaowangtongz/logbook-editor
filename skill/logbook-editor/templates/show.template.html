@@ -74,6 +74,20 @@ background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.86),transparent 44
 .qr-off{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;padding:24px 8px;color:#7e4a25;font-size:15px;line-height:1.9;font-weight:600}
 .qr-off b{display:block;font-family:var(--serif);font-size:26px;color:#4d3320;margin-bottom:6px}
 .bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 22px;border-top:1px solid rgba(242,200,121,.16);padding-top:clamp(10px,1.6vh,16px);min-height:46px}
+.cheer-strip{flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:9px 15px;border-radius:13px;border:1px solid rgba(242,200,121,.19);background:linear-gradient(90deg,rgba(242,200,121,.095),rgba(242,200,121,.025) 55%,rgba(127,227,224,.035));transition:border-color .3s,box-shadow .3s}
+.cheer-strip.flash{border-color:rgba(242,200,121,.62);box-shadow:0 0 26px -6px rgba(242,200,121,.35)}
+.cheer-heading{display:inline-flex;align-items:center;gap:7px;font-family:var(--serif);font-weight:900;font-size:clamp(13px,1.15vw,19px);letter-spacing:.1em;color:#ffe4a6;white-space:nowrap}
+.cheer-heading span{font-size:.85em;color:#ffd36e;filter:drop-shadow(0 0 6px rgba(255,203,105,.6))}
+.cheer-podium{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;flex:1;min-width:0}
+.cheer-place{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:clamp(11px,.98vw,15px);color:#d9e7dd;white-space:nowrap}
+.cheer-place .medal{font-family:var(--mono);font-weight:800;font-size:.8em;color:#08212f;background:linear-gradient(135deg,#ffe6a3,#e7b45d);border-radius:5px;padding:2px 6px;flex:none}
+.cheer-place.first .medal{background:linear-gradient(135deg,#fff7d0,#ffc94f)}
+.cheer-place .who{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.cheer-place b{font-family:var(--mono);font-size:.88em;color:#ffe1a1;flex:none}
+.cheer-hint{font-size:clamp(11px,.95vw,14px);color:#a9c2c1;letter-spacing:.03em}
+.cheer-hint b{font-family:var(--mono);color:#ffe1a1}
+.cheer-total{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;font-size:clamp(10px,.88vw,13px);color:#9ebbb9;white-space:nowrap}
+.cheer-total b{font-family:var(--serif);font-size:clamp(19px,1.7vw,29px);color:#ffd986;line-height:1;font-variant-numeric:tabular-nums}
 .ticker{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .live-label{flex:none;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:clamp(9px,.85vw,12px);font-weight:700;letter-spacing:.18em;color:#08212f;background:linear-gradient(135deg,#9bf0ea,#5cc9c6);padding:5px 10px;border-radius:5px;white-space:nowrap}
 .latest{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;min-width:0;color:#d6e3dd;font-size:clamp(11px,1vw,15px);letter-spacing:.02em}
@@ -151,6 +165,11 @@ background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.86),transparent 44
   </section>
 
   <footer class="bottom">
+    <div class="cheer-strip" id="cheerStrip">
+      <span class="cheer-heading"><span>✦</span>人气灯塔榜</span>
+      <div class="cheer-podium" id="cheerPodium"><span class="cheer-hint">还没有人点灯——手机打开 <b id="cheerAddr">/cheer</b>，为喜欢的队伍点亮第一盏。</span></div>
+      <span class="cheer-total"><b id="cheerTotal">0</b>盏灯已点亮</span>
+    </div>
     <div class="ticker"><span class="live-label">● 最新来稿</span><div class="latest" id="latest"><span class="latest-empty">等第一声钟响…</span></div></div>
     <div class="waiting" id="waiting"></div>
   </footer>
@@ -161,7 +180,7 @@ background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.86),transparent 44
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { data: null, lastSig: '', seen: {}, firstLoad: true, timer: null };
+  var state = { data: null, lastSig: '', seen: {}, firstLoad: true, timer: null, cheerTotal: null };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmtClock(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
   function fmtHM(iso) { var d = new Date(iso); if (isNaN(d.getTime())) return ''; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
@@ -191,6 +210,22 @@ background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.86),transparent 44
     if (!d.stats.teams) { waitBox.innerHTML = '<span class="warn-dot"></span><span>还没有队伍报名——第一支来稿的队伍会自动入册</span>'; }
     else if (!waiting.length) { waitBox.innerHTML = '<span class="done-dot"></span><span><b>全员到齐！</b> 仍可继续补充投稿</span>'; }
     else { waitBox.innerHTML = '<span class="warn-dot"></span><span>还在憋大招：<b>' + esc(waiting.map(function (t) { return t.team_name; }).join('、')) + '</b></span>'; }
+
+    var cheerTotal = Number(d.cheer_total || 0);
+    $('cheerTotal').textContent = cheerTotal;
+    var cheerAddr = String(d.lan_url || '').replace(/\/submit\/?$/, '/cheer');
+    var podium = (d.teams || []).filter(function (t) { return Number(t.cheer_count || 0) > 0; }).slice().sort(function (a, b) { return Number(b.cheer_count) - Number(a.cheer_count) || String(a.team_id).localeCompare(String(b.team_id)); }).slice(0, 3);
+    if (!podium.length) {
+      $('cheerPodium').innerHTML = '<span class="cheer-hint">还没有人点灯——手机打开 <b>' + esc(cheerAddr || '/cheer') + '</b>，为喜欢的队伍点亮第一盏。</span>';
+    } else {
+      $('cheerPodium').innerHTML = podium.map(function (t, i) {
+        return '<span class="cheer-place' + (i === 0 ? ' first' : '') + '"><span class="medal">' + (i + 1) + '</span><span class="who">' + esc(t.team_id) + ' · ' + esc(t.team_name) + '</span><span>✦</span><b>' + Number(t.cheer_count || 0) + '</b></span>';
+      }).join('');
+    }
+    if (state.cheerTotal !== null && cheerTotal > state.cheerTotal) {
+      var strip = $('cheerStrip'); strip.classList.add('flash'); window.setTimeout(function () { strip.classList.remove('flash'); }, 1400);
+    }
+    state.cheerTotal = cheerTotal;
 
     var recent = (d.recent || []).slice(0, 4);
     var latest = $('latest');

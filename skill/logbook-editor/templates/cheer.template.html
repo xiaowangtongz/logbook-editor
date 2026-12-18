@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#071b2b">
+<title>点亮灯塔 · 为喜欢的队伍应援</title>
+<style>
+:root{--gold:#f2c879;--gold2:#ffe6a8;--cyan:#7fe3e0;--mint:#7ed9a3;--coral:#ff9f8a;--ink:#071925;--ivory:#f7edd4;--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","SimSun",serif;--mono:"SFMono-Regular","Cascadia Mono","Consolas",monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:#f5edd9;font-family:var(--sans);background:radial-gradient(ellipse 100% 52% at 50% -8%,#16566d 0%,rgba(18,76,96,.42) 40%,transparent 76%),radial-gradient(ellipse 66% 35% at 100% 36%,rgba(242,200,121,.11),transparent 72%),linear-gradient(180deg,#061927 0%,#081d2a 55%,#04121d 100%);background-attachment:fixed;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 16% 22%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 74% 14%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1px 1px at 86% 58%,rgba(255,255,255,.36) 50%,transparent 51%),radial-gradient(1px 1px at 32% 72%,rgba(255,255,255,.3) 50%,transparent 51%);background-size:240px 240px}
+button{font:inherit}
+.wrap{position:relative;z-index:1;width:min(100%,640px);margin:0 auto;padding:22px 16px calc(34px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;color:#f5d998}
+.top a{color:#92d6d3;text-decoration:none;border-bottom:1px solid rgba(127,227,224,.25);padding-bottom:2px;letter-spacing:.06em}
+.hero{text-align:center;padding:26px 4px 18px}
+.hero .beam{display:block;width:64px;height:64px;margin:0 auto 9px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 46%,#fff7d5 0%,#ffd77b 26%,rgba(242,200,121,.22) 54%,transparent 72%);filter:drop-shadow(0 0 24px rgba(255,203,105,.42));animation:beam 3.4s ease-in-out infinite}
+.hero .beam::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:29px;transform:translate(-50%,-48%) rotate(45deg);border-radius:50% 50% 50% 14%;background:linear-gradient(145deg,#fffbe9,#ffc857 58%,#e49135);box-shadow:0 0 18px rgba(255,209,127,.8)}
+.hero .beam::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:16px;transform:translate(-50%,-38%) rotate(45deg);border-radius:50% 50% 50% 20%;background:#fff6ce}
+@keyframes beam{0%,100%{filter:drop-shadow(0 0 18px rgba(255,203,105,.35));transform:translateY(0) scale(.98)}50%{filter:drop-shadow(0 0 32px rgba(255,203,105,.68));transform:translateY(-3px) scale(1.03)}}
+.kicker{margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.3em;font-weight:700;color:var(--gold)}
+h1{margin:8px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(28px,8.4vw,42px);letter-spacing:.045em;line-height:1.34;background:linear-gradient(180deg,#fff8e3,#f5d593 65%,#dfaa58);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sub{margin:11px auto 0;max-width:440px;font-size:13px;line-height:1.9;color:#a9c3c2;letter-spacing:.02em}
+.live{margin:17px auto 0;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;border:1px solid rgba(242,200,121,.24);background:rgba(242,200,121,.075);font-size:12px;color:#e6d3a9;letter-spacing:.03em}
+.live b{font-family:var(--mono);font-size:15px;color:#ffe8ad}
+.live .dot{width:6px;height:6px;border-radius:50%;background:#ffc966;box-shadow:0 0 10px #ffc966;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.note{margin:17px 2px 12px;display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.8;color:#84a2a4;letter-spacing:.02em}
+.note b{color:#b9d2ce;font-weight:700}
+.note .spark{color:var(--gold);flex:none}
+.cards{display:grid;gap:10px}
+.team{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;padding:13px 12px;border-radius:17px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.079),rgba(255,255,255,.027));box-shadow:0 16px 30px -26px rgba(0,0,0,.85);transition:border-color .25s,background .25s,transform .25s}
+.team.is-lit{border-color:rgba(242,200,121,.46);background:radial-gradient(circle at 0% 50%,rgba(242,200,121,.17),transparent 54%),linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.03))}
+.team.leading{border-color:rgba(255,207,112,.62);box-shadow:0 0 32px -14px rgba(242,200,121,.45),0 16px 30px -26px rgba(0,0,0,.85)}
+.team .rank{flex:none;width:28px;text-align:center;font-family:var(--mono);font-size:10px;font-weight:800;color:#d7b978;letter-spacing:.03em}
+.tid{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.05em;color:#ffe2a1;background:rgba(242,200,121,.1);border:1px solid rgba(242,200,121,.24);border-radius:6px;padding:2px 6px;margin-right:5px;vertical-align:1px}
+.info{flex:1;min-width:0}
+.tname{font-family:var(--serif);font-weight:900;font-size:17px;line-height:1.35;color:#fcf2d8;letter-spacing:.025em;overflow-wrap:anywhere}
+.proj{margin-top:3px;font-size:10.5px;line-height:1.55;color:#8eaaab;letter-spacing:.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.count{margin-top:5px;display:flex;align-items:center;gap:6px;font-size:11px;color:#cfba8e;letter-spacing:.03em}
+.count .flame{font-size:12px;filter:grayscale(.3);opacity:.7}
+.team.is-lit .count .flame,.team.leading .count .flame{filter:none;opacity:1}
+.count b{font-family:var(--mono);font-size:13px;color:#ffe2a1}
+.count .pill{font-style:normal;font-size:9px;padding:1px 6px;border-radius:999px;border:1px solid rgba(127,217,163,.26);color:#90d9b4;background:rgba(127,217,163,.08);margin-left:3px}
+.count .pill.wait{color:#d9bd8b;border-color:rgba(242,200,121,.22);background:rgba(242,200,121,.06)}
+.light{flex:none;appearance:none;cursor:pointer;min-width:82px;padding:11px 10px;border-radius:13px;border:1px solid rgba(242,200,121,.47);background:linear-gradient(155deg,#ffe9b1,#e9b65e);color:#26342f;font-size:12px;font-weight:900;letter-spacing:.03em;box-shadow:0 8px 20px -12px rgba(242,200,121,.66);transition:transform .18s,filter .18s,background .25s,color .25s,opacity .2s}
+.light:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.light:active{transform:scale(.96)}
+.light:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.light:disabled{cursor:default;opacity:.55}
+.light.lit{border-color:rgba(242,200,121,.33);background:rgba(242,200,121,.09);color:#f5d99d;box-shadow:none;opacity:1}
+.light.lit::before{content:"✦ ";color:#ffd980}
+.foot{margin-top:22px;text-align:center;font-size:11px;line-height:1.9;color:#83a0a3;letter-spacing:.02em}
+.foot .rule{width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(242,200,121,.55),transparent);margin:0 auto 13px}
+.foot a{color:#9be0dc;text-decoration:none;border-bottom:1px solid rgba(127,227,224,.28);padding-bottom:2px}
+.state-box{padding:24px 15px;text-align:center;border:1px dashed rgba(255,255,255,.16);border-radius:17px;color:#9bb5b7;font-size:13px;line-height:1.9}
+.state-box b{display:block;font-family:var(--serif);font-size:20px;color:#f8efd9;margin-bottom:3px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,18px);max-width:90vw;text-align:center;padding:10px 18px;border-radius:999px;background:#123347;color:#fff0ce;border:1px solid rgba(242,200,121,.45);box-shadow:0 14px 34px rgba(0,0,0,.5);font-size:12.5px;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:rgba(255,159,138,.56);color:#ffd5ca}
+.spark-fly{position:fixed;pointer-events:none;z-index:9;font-size:20px;color:#ffe28e;text-shadow:0 0 14px #ffc857;animation:fly .8s ease-out forwards}
+@keyframes fly{from{opacity:1;transform:translate(-50%,-50%) scale(.8)}to{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-130px) scale(1.3)}}
+@media(min-width:560px){.wrap{padding-top:28px}.team{padding:15px 16px;gap:14px}.tname{font-size:19px}.light{min-width:98px;padding:12px 14px;font-size:13px}.proj{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span>航海日志 · 现场应援</span><a href="/" target="_blank" rel="noopener">看今日样刊 ↗</a></div>
+  <header class="hero">
+    <span class="beam" aria-hidden="true"></span>
+    <p class="kicker">LIGHT A LIGHTHOUSE</p>
+    <h1>为你心里的那支队伍，<br>点亮一盏灯。</h1>
+    <p class="sub">他们今天写了什么，你已经看见了。<br>现在，把喜欢变成一束光，让全场也知道。</p>
+    <div class="live"><span class="dot"></span>全场已点亮 <b id="total">0</b> 盏 · <span id="eventName">现场应援中</span></div>
+  </header>
+  <p class="note"><span class="spark">✦</span><span><b>一人一队一盏。</b>每支喜欢的队伍都可以点一次；同一浏览器里点过的队会记住。这是现场人气互动，不是专业评审投票，刷屏不如真心。</span></p>
+  <section class="cards" id="cards" aria-live="polite"><div class="state-box"><b>正在听海…</b>稍等，灯塔马上亮起来。</div></section>
+  <footer class="foot"><div class="rule"></div>灯只为氛围亮，角色卡才是今晚的主角。<br><span id="footHint">点完灯，也欢迎打开今日样刊，看看每支队伍变成了哪片海。</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'logbook-cheered:' + location.host;
+  var lit = {};
+  var memory = {};
+  function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return memory[k] == null ? null : memory[k]; } }
+  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { memory[k] = v; } }
+  try { var saved = JSON.parse(storeGet(KEY) || '{}'); if (saved && typeof saved === 'object') lit = saved; } catch (e) { lit = {}; }
+  var data = null;
+  var busy = {};
+  var toastTimer = null;
+  function toast(text, bad) { var el = $('toast'); el.textContent = text; el.className = 'toast show' + (bad ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = 'toast'; }, 2800); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function saveLit() { storeSet(KEY, JSON.stringify(lit)); }
+  function initials(name) { return Array.from(String(name || '?').trim())[0] || '?'; }
+  function fly(x, y) { var el = document.createElement('i'); el.className = 'spark-fly'; el.textContent = '✦'; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--dx', (Math.random() * 66 - 33).toFixed(0) + 'px'); document.body.appendChild(el); setTimeout(function () { el.remove(); }, 860); }
+
+  function buildCards(teams) {
+    $('cards').innerHTML = teams.map(function (t) {
+      var isLit = !!lit[t.team_id];
+      return '<article class="team' + (isLit ? ' is-lit' : '') + '" data-team="' + esc(t.team_id) + '">' +
+        '<div class="rank" data-rank>·</div>' +
+        '<div class="info"><div class="tname"><span class="tid">' + esc(t.team_id) + '</span>' + esc(t.team_name) + '</div>' +
+        '<div class="proj">' + esc(t.project || '一支还在写故事的队伍') + '</div>' +
+        '<div class="count"><span class="flame">✦</span><span><b data-count>' + Number(t.cheer_count || 0) + '</b> 盏灯</span><em class="pill' + (t.submitted_today ? '' : ' wait') + '">' + (t.submitted_today ? '今日已交稿' : '还在憋大招') + '</em></div></div>' +
+        '<button class="light' + (isLit ? ' lit' : '') + '" type="button" data-light="' + esc(t.team_id) + '" aria-pressed="' + isLit + '"' + (isLit ? ' disabled' : '') + '>' + (isLit ? '已点亮' : '点一盏灯') + '</button></article>';
+    }).join('');
+  }
+
+  function render(d) {
+    data = d;
+    var teams = d.teams || [];
+    $('total').textContent = Number(d.cheer_total || 0);
+    var ev = d.event || {}; $('eventName').textContent = (ev.name || '现场') + (ev.day_label ? ' · ' + ev.day_label : '');
+    var box = $('cards');
+    var existing = Array.from(box.querySelectorAll('.team')).map(function (el) { return el.getAttribute('data-team'); });
+    var same = existing.length === teams.length && teams.every(function (t, i) { return existing[i] === t.team_id; });
+    if (!teams.length) { box.innerHTML = '<div class="state-box"><b>还没有队伍入港</b>等第一支队伍报名后，这里就会出现可以点亮的灯。</div>'; return; }
+    if (!same) buildCards(teams); else {
+      teams.forEach(function (t) {
+        var card = box.querySelector('.team[data-team="' + t.team_id + '"]'); if (!card) return;
+        var c = card.querySelector('[data-count]'); if (c) c.textContent = Number(t.cheer_count || 0);
+        var b = card.querySelector('[data-light]'); if (b) { b.disabled = !!lit[t.team_id] || !!busy[t.team_id]; b.className = 'light' + (lit[t.team_id] ? ' lit' : ''); b.setAttribute('aria-pressed', String(!!lit[t.team_id])); b.textContent = lit[t.team_id] ? '已点亮' : '点一盏灯'; }
+        card.classList.toggle('is-lit', !!lit[t.team_id]);
+      });
+    }
+    var max = 0; teams.forEach(function (t) { max = Math.max(max, Number(t.cheer_count || 0)); });
+    var rankOf = {}; var rank = 0;
+    teams.slice().sort(function (a, b) { return (Number(b.cheer_count || 0) - Number(a.cheer_count || 0)) || String(a.team_id).localeCompare(String(b.team_id)); }).forEach(function (t, i) {
+      var n = Number(t.cheer_count || 0); if (i > 0 && n !== Number(teams.slice().sort(function (a, b) { return (Number(b.cheer_count || 0) - Number(a.cheer_count || 0)); })[i - 1].cheer_count || 0)) rank = i;
+      rankOf[t.team_id] = n > 0 ? rank + 1 : 0;
+    });
+    teams.forEach(function (t) {
+      var card = box.querySelector('.team[data-team="' + t.team_id + '"]'); if (!card) return;
+      var n = Number(t.cheer_count || 0); var r = rankOf[t.team_id];
+      card.querySelector('[data-rank]').textContent = r ? ('0' + r).slice(-2) : '·';
+      card.classList.toggle('leading', max > 0 && n === max);
+    });
+  }
+
+  function load() {
+    fetch('/api/state', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); }).then(render).catch(function () {
+      if (!data) $('cards').innerHTML = '<div class="state-box"><b>灯塔暂时熄了一下</b>连不上收稿台，请确认手机与主持人电脑在同一 WiFi，然后稍等自动重试。</div>';
+    });
+  }
+
+  $('cards').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('[data-light]') : null; if (!btn) return;
+    var tid = btn.getAttribute('data-light'); if (lit[tid] || busy[tid]) return;
+    busy[tid] = true; btn.disabled = true; btn.textContent = '点亮中…';
+    var rect = btn.getBoundingClientRect();
+    fetch('/api/cheer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ team_id: tid }) }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+      busy[tid] = false;
+      if (!res.ok || !res.j || !res.j.ok) throw new Error((res.j && res.j.error) || '点灯失败');
+      lit[tid] = true; saveLit(); fly(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      toast('✦ ' + res.j.team_name + ' 收到你的第 ' + res.j.cheer_count + ' 盏灯');
+      load();
+    }).catch(function (err) {
+      busy[tid] = false; btn.disabled = false; btn.textContent = '点一盏灯'; toast('没能点亮：' + (err.message || '网络开小差，请再试一次'), true); load();
+    });
+  });
+  load(); setInterval(load, 3500);
+})();
+</script>
+</body>
+</html>

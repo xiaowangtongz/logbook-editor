@@ -133,6 +133,7 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
 .sid + .team{font-size:13.5px;font-weight:800;color:#152c38;letter-spacing:.02em}
 .feed-team-id{font-family:var(--mono);font-size:9px;color:#8b7b60;font-weight:700;letter-spacing:.04em}
 .latest-tag{font-size:9px;font-weight:800;letter-spacing:.07em;color:#186049;background:rgba(52,160,116,.13);border:1px solid rgba(34,132,94,.24);border-radius:999px;padding:1px 7px}
+.cheer-mini{font-size:9px;font-weight:800;letter-spacing:.03em;color:#ffe1a1;background:rgba(242,200,121,.095);border:1px solid rgba(242,200,121,.25);border-radius:999px;padding:1px 6px;white-space:nowrap}
 .feed-time{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:700;color:#8f7e62;white-space:nowrap;letter-spacing:.02em}
 .feed-project{font-size:10.5px;color:#766b57;margin-top:3px;letter-spacing:.02em}
 .feed-text{margin:8px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;color:#263b44;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.012em}
@@ -206,6 +207,7 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
     </div>
     <div class="hero-actions">
       <a class="btn ghost-cyan" id="openShow" href="/show" target="_blank" rel="noopener">投屏展示 ↗</a>
+      <a class="btn ghost-cyan" id="openCheer" href="/cheer" target="_blank" rel="noopener">应援墙 ↗</a>
       <a class="btn ghost-cyan" id="openSite" href="/" target="_blank" rel="noopener">打开今日样刊 ↗</a>
       <button class="btn" id="refreshBtn" type="button">↻ 刷新</button>
     </div>
@@ -356,7 +358,7 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
         return '<div class="roster-item ' + (done ? 'done' : 'waiting') + '">' +
           '<span class="roster-id">' + esc(t.team_id) + '</span>' +
           '<div class="roster-main"><div class="roster-name">' + esc(t.team_name) + '</div>' + (t.project ? '<div class="roster-project">' + esc(t.project) + '</div>' : '') + '</div>' +
-          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + linkBtn +
+          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (t.cheer_count ? '<span class="cheer-mini">✦ ' + esc(t.cheer_count) + ' 灯</span>' : '') + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + linkBtn +
           '</div>';
       }).join('');
     }
