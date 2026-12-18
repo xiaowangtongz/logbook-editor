@@ -6,4 +6,5 @@ Thumbs.db
 work/
 _netcheck/
 _cloud_secret/
+_cloud_stage/
 deploy/logbook.env

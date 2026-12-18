@@ -24,7 +24,8 @@
 - Skill：`logbook-editor.zip`，含 `SKILL.md`、化身谱、写作边界、Schema、校验/摘要/构建脚本与模板。
 - 原生安装：通过内置「技能创建器」原样安装到 AStudio 技能目录，24 个文件哈希逐一核对一致、格式校验通过；新任务斜杠技能列表已识别 `logbook-editor`。
 - 原生执行实录：在 AStudio「新建任务」选中 **Spark-X2.6 High / 完全访问**，调用 `logbook-editor`，由它读取真实导出与上期样刊、原生编写 `make_archive02.py` 生成 `archive-02.json`、执行 `validate_archive.py` 和 `build_page.py`、回读验证产物。界面实拍见 `submission/evidence/astudio-01…07*.webp`；本地产物、脚本与官方 validator 完整输出见 `submission/native-run/`。
-- 公网部署：AStudio 内置「网站发布」完成单文件 hosting 校验，创建托管项目 `proj_01a28841d0601f98d753`，以 document 方式部署 `submission/artifact-public/index.html`。**公开访问：[航海日志 · 第二期](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html)**。AStudio 内置浏览器与独立 `urllib` 请求均确认 **HTTP 200、text/html、含「如我所书解集」「初航鲸」及 S07 原话**；实拍见 `submission/evidence/astudio-10-published-url.webp`。
+- **统一全功能公网入口（v2.0）：[https://xiao-wang-tz.cn:8443/](https://xiao-wang-tz.cn:8443/)** —— 部署于阿里云 ECS 的本项目实例，与本地同一套 v2.0：访客直接看第二期、扫码投稿、点灯应援；管理员口令登录后使用总目录/值班台/投屏/导出/二维码。独立 HTTPS 请求确认 HTTP 200、T08 初航鲸与 S07 原话、游客无管理标记、匿名导出401、管理员 Cookie 为 HttpOnly+SameSite=Strict+Secure。
+- 历史公网展示：[AStudio 静态第二期](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html) 是原生生成后的单文件快照，保留作 AStudio 实跑证物，不含实时后台；动态功能以统一云端入口为准。
 - 另：Artifact 发布接口曾返回 `state=ready`，但不提供最终 commit 状态与公网 URL；实际对外的已验证交付是上述网站托管地址，不夸大 Artifact commit 状态。
 - 拆解：Skills 固化编辑流程；OCR/Artifact 等 MCP 可接截图来稿与发布；状态外置 JSON，不依赖未验证的超长上下文。
 
