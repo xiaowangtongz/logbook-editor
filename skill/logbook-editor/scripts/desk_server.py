@@ -36,7 +36,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "1.5"
+VERSION = "1.6"
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
 # 随技能一起分发，无需安装、无需联网。
 sys.path.insert(0, str(ROOT / "vendor"))
@@ -357,6 +357,16 @@ def get_lan_ip() -> str | None:
     return None
 
 
+def with_nav(html: bytes) -> bytes:
+    """给本地服务返回的每个 HTML 页面注入统一导航脚本；文件本身保持自包含。"""
+    marker = b"</body>"
+    at = html.lower().rfind(marker)
+    script = b'\n<script src="/nav.js" defer></script>\n'
+    if at == -1:
+        return html + script
+    return html[:at] + script + html[at:]
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "LogbookDesk/" + VERSION
     protocol_version = "HTTP/1.1"
@@ -387,6 +397,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _html(self, status: int, text: str) -> None:
         self._send(status, text.encode("utf-8"), "text/html; charset=utf-8")
+
+    def _page(self, data: bytes) -> None:
+        self._send(200, with_nav(data), "text/html; charset=utf-8")
 
     def _is_local(self) -> bool:
         return (self.client_address[0] or "") in LOOPBACK
@@ -420,7 +433,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "<p>队伍可以先到 <a style='color:#7fe3e0' href='/submit'>投稿台</a> 交稿；主编可以打开本机的 "
                                     "<a style='color:#7fe3e0' href='/desk'>收稿值班台</a>。</p></body>")
                 else:
-                    self._send(200, html, "text/html; charset=utf-8")
+                    self._page(html)
                 return
             if path in ("/submit", "/submit/"):
                 try:
@@ -428,7 +441,7 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>投稿页模板缺失。</p>")
                     return
-                self._send(200, data, "text/html; charset=utf-8")
+                self._page(data)
                 return
             if path in ("/cheer", "/cheer/"):
                 try:
@@ -436,7 +449,17 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>应援页模板缺失。</p>")
                     return
-                self._send(200, data, "text/html; charset=utf-8")
+                self._page(data)
+                return
+            if path in ("/hub", "/hub/"):
+                if self._forbid_remote():
+                    return
+                try:
+                    data = (TEMPLATES / "hub.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>工作台目录模板缺失。</p>")
+                    return
+                self._page(data)
                 return
             if path in ("/desk", "/desk/"):
                 if self._forbid_remote():
@@ -446,7 +469,7 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>值班台模板缺失。</p>")
                     return
-                self._send(200, data, "text/html; charset=utf-8")
+                self._page(data)
                 return
             if path in ("/show", "/show/"):
                 if self._forbid_remote():
@@ -456,7 +479,15 @@ class Handler(BaseHTTPRequestHandler):
                 except OSError:
                     self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>投屏模板缺失。</p>")
                     return
-                self._send(200, data, "text/html; charset=utf-8")
+                self._page(data)
+                return
+            if path == "/nav.js":
+                try:
+                    data = (TEMPLATES / "nav.js").read_bytes()
+                except OSError:
+                    self._json(404, {"ok": False, "error": "导航脚本缺失。"})
+                    return
+                self._send(200, data, "application/javascript; charset=utf-8")
                 return
             if path == "/api/health":
                 self._json(200, {"ok": True, "service": "logbook-desk", "version": VERSION})
@@ -637,6 +668,7 @@ def main() -> int:
     actual_port = httpd.server_address[1]
     net_info["port"] = actual_port
     net_info["desk_url"] = f"http://127.0.0.1:{actual_port}/desk"
+    net_info["hub_url"] = f"http://127.0.0.1:{actual_port}/hub"
     if net_info.get("lan_url"):
         net_info["lan_url"] = f"http://{lan_ip}:{actual_port}"
         net_info["share_url"] = f"http://{lan_ip}:{actual_port}/submit"
@@ -644,6 +676,7 @@ def main() -> int:
     event = store.data["event"]
     print("=" * 62)
     print("航海日志 · 收稿台已启动")
+    print(f"  总目录（仅本机，建议先开这个）：http://127.0.0.1:{actual_port}/hub")
     print(f"  场次：{event.get('name')}｜{event.get('day_label')}｜{event.get('date')}")
     print(f"  数据：{data_file.resolve()}")
     print(f"  样刊：{'http://127.0.0.1:' + str(actual_port) + '/' if args.site else '未指定'}（当前文件{'已就绪' if args.site.is_file() else '尚未构建'}）")
