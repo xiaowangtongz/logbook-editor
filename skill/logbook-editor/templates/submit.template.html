@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#071a2a">
+<title>投稿台 · 航海日志</title>
+<style>
+:root{--night:#061520;--ink:#14232e;--ink-soft:#42545d;--paper:#f7eedb;--paper2:#f0e0c3;--gold:#f2c879;--gold2:#ffe6a8;--cyan:#7fe3e0;--coral:#ff8e7a;
+--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+--serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","SimSun",serif;
+--mono:"SFMono-Regular","Cascadia Mono","Consolas","Menlo",monospace;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:#f5edd9;font-family:var(--sans);
+background:
+ radial-gradient(ellipse 110% 62% at 50% -10%,#17647a 0%,rgba(23,100,122,.4) 36%,transparent 70%),
+ radial-gradient(ellipse 60% 40% at 92% 22%,rgba(127,227,224,.13),transparent 70%),
+ radial-gradient(ellipse 60% 40% at 5% 45%,rgba(242,200,121,.08),transparent 70%),
+ radial-gradient(ellipse 100% 50% at 50% 108%,#0d3145 0%,transparent 68%),
+ linear-gradient(180deg,#071b2b 0%,#071a29 50%,#05131e 100%);background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.6;background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 70% 18%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 84% 64%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1px 1px at 32% 80%,rgba(255,255,255,.25) 50%,transparent 51%);background-size:240px 240px;}
+::selection{background:rgba(127,227,224,.3)}
+[hidden]{display:none!important}
+a{color:var(--cyan)}
+.page{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:22px 18px 46px;}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(242,200,121,.17);padding-bottom:12px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:rgba(244,236,214,.58);text-transform:uppercase;}
+.topline .left{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);flex:none}
+.dot.gold{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.hero{text-align:center;padding:27px 0 4px}
+.hero .mark{font-size:30px;line-height:1;color:var(--gold2);text-shadow:0 0 26px rgba(242,200,121,.55);display:block;margin-bottom:9px}
+.hero .kicker{margin:0;font-size:11px;letter-spacing:.32em;color:var(--gold);font-weight:700;padding-left:.32em}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,8vw,52px);line-height:1.32;letter-spacing:.05em;margin:9px 0 0;color:#fdf2d8;text-shadow:0 10px 30px rgba(0,0,0,.35);text-wrap:balance}
+.hero .sub{margin:12px auto 0;max-width:520px;font-size:13.5px;line-height:1.85;color:#b7cac8;letter-spacing:.03em}
+.event-line{display:flex;justify-content:center;flex-wrap:wrap;gap:7px 12px;align-items:center;margin-top:13px;font-size:11.5px;letter-spacing:.05em;color:#e6dcc4}
+.event-line span{white-space:nowrap}
+.event-line i{font-style:normal;color:var(--gold);font-size:7px;opacity:.8}
+.online-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(127,227,224,.28);background:rgba(127,227,224,.07);color:#9df0eb;border-radius:999px;padding:4px 10px;font-family:var(--sans);font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.online-pill.off{border-color:rgba(255,142,122,.4);background:rgba(255,142,122,.08);color:#ffb3a4}
+.online-pill .dot{width:5px;height:5px}
+.paper{position:relative;margin-top:25px;padding:25px 23px 22px;color:var(--ink);border-radius:9px 28px 9px 28px;
+ background:radial-gradient(circle at 14% 2%,rgba(255,255,255,.85),transparent 34%),linear-gradient(155deg,#fdf7e9 0%,#f5ead3 54%,#eedfc2 100%);
+ box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 36px 70px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.08);}
+.paper::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;border-radius:inherit;background:linear-gradient(90deg,var(--gold) 0%,rgba(242,200,121,.35) 55%,transparent 100%)}
+.paper-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.paper-head .label{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.19em;color:#78694e}
+.paper-head .label b{color:#142b38;font-weight:900}
+.paper-head .no{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;color:#9a896d}
+.field{display:block;margin-top:15px}
+.field>label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:800;color:#213a47;letter-spacing:.03em;margin-bottom:7px}
+.field>label .hint{font-weight:500;font-size:10.5px;color:#85785f;letter-spacing:.02em}
+.field input,.field textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.65;color:#152b38;background:#fffaf0;border:1px solid rgba(20,35,46,.22);border-radius:11px;padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none;color-scheme:light}
+.field textarea{resize:vertical;min-height:190px;line-height:1.9;font-family:var(--serif);font-size:16px;letter-spacing:.015em}
+.field input::placeholder,.field textarea::placeholder{color:#9b937f}
+.field input:focus,.field textarea:focus{border-color:#b6873f;box-shadow:0 0 0 3px rgba(242,200,121,.32)}
+.field input.invalid,.field textarea.invalid{border-color:#c85c49;box-shadow:0 0 0 3px rgba(200,92,73,.16)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team-box{position:relative}
+.team-box input{padding-right:38px}
+.team-box::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border-right:1.7px solid #9b8a6a;border-bottom:1.7px solid #9b8a6a;transform:translateY(-68%) rotate(45deg);pointer-events:none}
+.team-suggest{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;padding:5px;max-height:242px;overflow-y:auto;background:#fffaf0;border:1px solid rgba(20,35,46,.2);border-radius:12px;box-shadow:0 20px 40px -14px rgba(20,35,46,.42),0 2px 6px rgba(20,35,46,.1);color-scheme:light;}
+.team-suggest[hidden]{display:none}
+.suggest-item{appearance:none;display:flex;align-items:center;gap:8px;width:100%;border:none;background:transparent;border-radius:9px;padding:8px 9px;cursor:pointer;font:inherit;color:#17303e;text-align:left;transition:background .15s}
+.suggest-item:hover,.suggest-item.active{background:rgba(242,200,121,.26)}
+.suggest-item:focus-visible{outline:2px solid #b6873f;outline-offset:-2px}
+.suggest-id{flex:none;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;color:#f8eed8;background:#1c3644;border-radius:4px;padding:2px 5px}
+.suggest-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.suggest-name{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.suggest-sub{display:block;font-size:10.5px;color:#7d725e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.suggest-state{flex:none;font-size:10px;font-weight:700;color:#1f6a53;white-space:nowrap}
+.suggest-state.wait{color:#99611f}
+.suggest-empty{padding:9px 10px;font-size:11.5px;line-height:1.7;color:#7b705c}
+.suggest-empty b{color:#223b47}
+.team-note{margin:7px 2px 0;font-size:11.5px;line-height:1.68;color:#7b705c;min-height:1.2em;transition:color .15s}
+.team-note.ok{color:#1e6b53;font-weight:600}
+.team-note.warn{color:#92591d}
+.team-note.bad{color:#9d3c2f}
+.prompts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.prompts .tip{font-size:11px;color:#85785f;margin-right:2px}
+.chip{appearance:none;font:inherit;font-size:11.5px;font-weight:700;color:#314a55;background:rgba(255,255,255,.6);border:1px solid rgba(20,35,46,.18);border-radius:999px;padding:5px 11px;cursor:pointer;transition:background .2s,transform .2s}
+.chip:hover{background:#fff;transform:translateY(-1px)}
+.chip:focus-visible{outline:2px solid #b6873f;outline-offset:2px}
+.form-error{margin:14px 0 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(200,92,73,.35);background:rgba(200,92,73,.09);color:#873c30;font-size:12.5px;line-height:1.7;font-weight:600}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{appearance:none;font:inherit;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:.07em;padding:13px 25px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.btn.gold{color:#16252e;background:linear-gradient(135deg,#fff0c2,#f2c879 52%,#dba553);box-shadow:0 12px 26px -10px rgba(160,111,41,.55),0 1px 0 rgba(255,255,255,.6) inset;min-width:170px}
+.btn.gold:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px rgba(160,111,41,.65),0 1px 0 rgba(255,255,255,.6) inset}
+.btn.gold:disabled{opacity:.62;cursor:wait;transform:none}
+.btn.soft{color:#2e4049;background:rgba(20,35,46,.055);border:1px solid rgba(20,35,46,.16)}
+.btn.soft:hover{background:rgba(20,35,46,.1)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.privacy{margin:15px 0 0;font-size:11px;line-height:1.75;color:#877c66;letter-spacing:.01em}
+.result{text-align:center;padding:10px 0 4px}
+.result .stamp{position:relative;width:112px;height:112px;margin:2px auto 14px;border-radius:50%;border:2px solid #aa7a3c;color:#9a6b32;display:grid;place-items:center;transform:rotate(-7deg);font-family:var(--serif);font-weight:900;font-size:24px;letter-spacing:.08em;line-height:1.25}
+.result .stamp::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed currentColor;opacity:.6}
+.result .stamp::after{content:"✦";position:absolute;top:3px;right:4px;font-size:13px}
+.result h2{font-family:var(--serif);font-weight:900;font-size:clamp(28px,6vw,38px);letter-spacing:.06em;color:#132c38;margin:0}
+.result .receipt{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 13px;margin:12px auto 0;padding:8px 15px;border-radius:999px;border:1px dashed rgba(20,35,46,.25);background:rgba(255,255,255,.28);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;color:#5a604f}
+.result .receipt b{color:#1c3544;font-size:12px;letter-spacing:.08em}
+.result p{max-width:460px;margin:14px auto 0;font-family:var(--serif);font-size:15px;line-height:1.95;color:#364950}
+.result .actions{justify-content:center;margin-top:20px}
+.offline-box{margin-top:15px;padding:13px 14px;border-radius:12px;border:1px dashed rgba(20,35,46,.28);background:rgba(255,255,255,.26)}
+.offline-box p{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#5f665c}
+.offline-box textarea{width:100%;min-height:160px;border:1px solid rgba(20,35,46,.2);border-radius:10px;background:#fffaf0;padding:10px 12px;font:inherit;font-family:var(--serif);font-size:13.5px;line-height:1.8;color:#243740;resize:vertical}
+.connecting{display:flex;align-items:center;justify-content:center;gap:9px;padding:34px 0 30px;color:#5e655b;font-size:13px;letter-spacing:.05em}
+.spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(20,35,46,.18);border-top-color:#a6773c;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.down{padding:22px 6px 14px;text-align:center;color:#3e4b4f}
+.down h2{font-family:var(--serif);font-size:25px;margin:0 0 8px;color:#203642}
+.down p{font-size:13px;line-height:1.85;margin:0 auto;max-width:420px;color:#626a62}
+.down .actions{justify-content:center}
+.foot{margin-top:22px;text-align:center;color:#8fa5a7;font-size:11.5px;line-height:1.9;letter-spacing:.03em}
+.foot a{text-decoration:none;border-bottom:1px solid rgba(127,227,224,.35);padding-bottom:1px}
+.foot .brand{display:block;font-family:var(--serif);font-size:17px;font-weight:900;color:#e6d5ad;letter-spacing:.22em;margin-bottom:7px;padding-left:.22em}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#132d3d;color:#f8efd9;border:1px solid rgba(242,200,121,.36);border-radius:999px;padding:10px 18px;font-size:12.5px;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;z-index:50;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:560px){
+ .page{padding:15px 14px 36px}
+ .topline{font-size:8.5px;letter-spacing:.09em}
+ .hero{padding-top:22px}
+ .hero .sub{font-size:12.5px}
+ .paper{padding:21px 16px 19px;border-radius:8px 23px 8px 23px;margin-top:21px}
+ .paper-head{flex-wrap:wrap;gap:4px 10px}
+ .field-row{grid-template-columns:1fr;gap:0}
+  .field input,.field textarea{font-size:16px}
+  .team-suggest{max-height:226px}
+ .actions .btn{flex:1;min-width:0}
+ .btn{padding:13px 18px}
+ .result .actions{flex-direction:column}
+ .result .actions .btn{width:100%}
+ .toast{max-width:88vw;white-space:normal;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}.btn,.chip,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topline">
+    <span class="left"><span class="dot gold"></span>航海日志 · 投稿台</span>
+    <span class="online-pill" id="netPill"><span class="dot"></span><span id="netText">连接收稿台…</span></span>
+  </div>
+
+  <header class="hero">
+    <span class="mark" aria-hidden="true">✦</span>
+    <p class="kicker">A NOTE FROM THE DECK · 写一页给今天</p>
+    <h1>给今天的自己，<br>留一盏灯。</h1>
+    <p class="sub">写下你们今天真实做了什么。好稿子不要求文采——有细节、有数字、有那一刻就够。编辑部会把它写进今天的角色卡。</p>
+    <div class="event-line" id="eventLine"></div>
+  </header>
+
+  <main class="paper">
+    <!-- 加载中 -->
+    <div class="connecting" id="viewLoading"><span class="spinner" aria-hidden="true"></span><span>正在展开稿纸…</span></div>
+
+    <!-- 表单 -->
+    <div id="viewForm" hidden>
+      <div class="paper-head"><span class="label"><b>今日队志</b> · 原话投稿</span><span class="no">NO. <span id="paperNo">001</span></span></div>
+      <form id="submitForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="teamName">你们队的队名是？<span class="hint">同名老队自动归队</span></label>
+            <div class="team-box">
+              <input id="teamName" name="team_name" type="text" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="比如：报错收容所" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="teamSuggest" aria-describedby="teamNote">
+              <div class="team-suggest" id="teamSuggest" role="listbox" aria-label="队伍联想" hidden></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="teamProject">一句话项目 <span class="hint">选填</span></label>
+            <input id="teamProject" name="project" type="text" maxlength="60" autocomplete="off" placeholder="新队可填；老队留空沿用">
+          </div>
+        </div>
+        <p class="team-note" id="teamNote" aria-live="polite"></p>
+        <div class="field">
+          <label for="rawText">今天发生了什么？<span class="hint" id="charCount">0 / 3000</span></label>
+          <textarea id="rawText" name="raw_text" maxlength="3000" placeholder="今天我们……&#10;&#10;可以写：最具体的一件成果、一个数字、踩过的坑、谁说了句什么、明天想攻哪一关。" spellcheck="false"></textarea>
+          <div class="prompts" id="prompts">
+            <span class="tip">不知道从哪写？点一个开头：</span>
+            <button class="chip" type="button" data-prompt="今天我们做成了一件很具体的事：">一个成果：</button>
+            <button class="chip" type="button" data-prompt="今天我们踩了一个坑：">一次踩坑：</button>
+            <button class="chip" type="button" data-prompt="今天队友说了一句让我记住的话：">一句原话：</button>
+            <button class="chip" type="button" data-prompt="明天我们最想攻下来的是：">明天想攻：</button>
+          </div>
+          <p class="privacy">编辑部会优先选有细节、有数字、有真实转折的句子做「今日高光」，并逐字保留你的原话。剧情会文学化，小剧场会明确标成脑补。</p>
+        </div>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn gold" id="sendBtn" type="submit">敲钟交稿 →</button>
+          <span style="font-size:11px;color:#85785f;">稿件进入今日待编队列</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- 感谢回执 -->
+    <div id="viewDone" hidden>
+      <div class="result">
+        <div class="stamp" aria-hidden="true">收稿<br>成功</div>
+        <h2>听见钟声了。</h2>
+        <div class="receipt"><span>稿号 <b id="doneSid">S01</b></span><span id="doneTeam">T01 · 队名</span><span id="doneTime"></span></div>
+        <p id="doneCopy">你的这句原话已经收进稿箱。等编辑部更新今天的《航海日志》，看看今天的自己被写成了什么海洋角色。</p>
+        <div class="actions">
+          <button class="btn gold" id="againBtn" type="button">再交一条 →</button>
+          <a class="btn soft" href="/">去看看今天的样刊</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 收稿台不在线 -->
+    <div id="viewDown" hidden>
+      <div class="down">
+        <h2>收稿台暂时够不着</h2>
+        <p id="downMsg">没有连上收稿服务。请确认你连的是现场同一 WiFi，并且主编已经启动收稿台。也可以直接喊主编来收稿。</p>
+        <div class="actions"><button class="btn gold" id="retryBtn" type="button">再敲一次钟</button></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span class="brand">航海日志 · 编辑部</span>
+    一支队伍，一种海洋化身；一天一页，连载到闭幕。<br>
+    <a href="/">← 回到今日样刊</a>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { online: false, event: null, teams: [], stats: null, sending: false, lastTeamName: '', lastTeamId: '', suggItems: [], suggIndex: -1 };
+  var views = { loading: $('viewLoading'), form: $('viewForm'), done: $('viewDone'), down: $('viewDown') };
+  var els = { name: $('teamName'), project: $('teamProject'), suggest: $('teamSuggest'), note: $('teamNote'), raw: $('rawText'), count: $('charCount'), err: $('formError'), send: $('sendBtn'), pill: $('netPill'), netText: $('netText') };
+  var WORD_RE;
+  try { WORD_RE = new RegExp('[^\\p{L}\\p{N}]+', 'gu'); } catch (e) { WORD_RE = /[^0-9A-Za-z\u3400-\u9fff]+/g; }
+
+  function show(name) { Object.keys(views).forEach(function (k) { views[k].hidden = (k !== name); }); }
+  function toast(text) { var t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toast._timer); toast._timer = setTimeout(function () { t.classList.remove('show'); }, 2400); }
+  function setNet(ok, text) { els.pill.classList.toggle('off', !ok); els.netText.textContent = text; }
+  function fmtTime(iso) { try { var d = new Date(iso); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return ''; } }
+  function fail(message, el) { els.err.textContent = message; els.err.hidden = false; if (el) { el.classList.add('invalid'); try { el.focus(); } catch (e) {} } }
+  function clearErr() { els.err.hidden = true; els.err.textContent = ''; [els.name, els.project, els.raw].forEach(function (e) { e.classList.remove('invalid'); }); }
+  function updateCount() { els.count.textContent = els.raw.value.length + ' / 3000'; }
+  function normName(value) { return String(value == null ? '' : value).trim().replace(/\s+/g, ' '); }
+  // 与服务端 team_key 同样的口径：忽略大小写、全半角、空白、标点、表情，只比较文字与数字。
+  function teamKey(value) {
+    var s = String(value == null ? '' : value);
+    try { s = s.normalize('NFKC'); } catch (e) {}
+    s = s.toLowerCase();
+    return s.replace(WORD_RE, '');
+  }
+  function findTeamByName(name) {
+    var key = teamKey(name); if (!key) return null;
+    for (var i = 0; i < state.teams.length; i++) { if (teamKey(state.teams[i].team_name) === key) return state.teams[i]; }
+    return null;
+  }
+  function findTeamById(id) {
+    for (var i = 0; i < state.teams.length; i++) { if (state.teams[i].team_id === id) return state.teams[i]; }
+    return null;
+  }
+  function partialMatches(name) {
+    var raw = normName(name).toLowerCase(); var key = teamKey(name); if (!key) return [];
+    var list = state.teams.filter(function (t) {
+      var k = teamKey(t.team_name);
+      return k.indexOf(key) !== -1 || String(t.team_name).toLowerCase().indexOf(raw) !== -1;
+    });
+    list.sort(function (a, b) {
+      var ka = teamKey(a.team_name), kb = teamKey(b.team_name);
+      var sa = ka === key ? 0 : (ka.indexOf(key) === 0 ? 1 : 2), sb = kb === key ? 0 : (kb.indexOf(key) === 0 ? 1 : 2);
+      return sa !== sb ? sa - sb : String(a.team_id).localeCompare(String(b.team_id));
+    });
+    return list;
+  }
+  function hideSuggestions() {
+    if (!els.suggest) return;
+    els.suggest.hidden = true; els.suggest.innerHTML = ''; els.name.setAttribute('aria-expanded', 'false');
+    state.suggItems = []; state.suggIndex = -1;
+  }
+  function paintSuggestion() {
+    var buttons = els.suggest.querySelectorAll('.suggest-item');
+    for (var i = 0; i < buttons.length; i++) {
+      var on = i === state.suggIndex;
+      buttons[i].classList.toggle('active', on); buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on && buttons[i].scrollIntoView) { try { buttons[i].scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    }
+  }
+  function chooseTeam(t) {
+    els.name.value = t.team_name; hideSuggestions(); els.name.classList.remove('invalid'); if (!els.err.hidden) clearErr();
+    updateTeamNote();
+  }
+  function renderSuggestions() {
+    if (!document.activeElement || document.activeElement !== els.name) return;
+    var typed = normName(els.name.value); var key = teamKey(typed);
+    if (!state.teams.length) { hideSuggestions(); return; }
+    if (typed && key && findTeamByName(typed)) { hideSuggestions(); return; }
+    var list;
+    if (!typed) { list = state.teams.slice(0, 8); }
+    else if (!key) { hideSuggestions(); return; }
+    else { list = partialMatches(typed).slice(0, 8); }
+    els.suggest.innerHTML = ''; state.suggItems = list; state.suggIndex = -1;
+    if (!list.length) {
+      var d = document.createElement('div'); d.className = 'suggest-empty';
+      d.textContent = '没有同名队伍。交稿时会以新队名现场报名，自动领取队号。';
+      els.suggest.appendChild(d); els.suggest.hidden = false; els.name.setAttribute('aria-expanded', 'true'); return;
+    }
+    list.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'suggest-item'; b.setAttribute('role', 'option'); b.setAttribute('data-team', t.team_id); b.setAttribute('aria-selected', 'false');
+      var sid = document.createElement('span'); sid.className = 'suggest-id'; sid.textContent = t.team_id;
+      var main = document.createElement('span'); main.className = 'suggest-main';
+      var nm = document.createElement('span'); nm.className = 'suggest-name'; nm.textContent = t.team_name;
+      main.appendChild(nm);
+      if (t.project) { var sub = document.createElement('span'); sub.className = 'suggest-sub'; sub.textContent = t.project; main.appendChild(sub); }
+      var st = document.createElement('span'); st.className = 'suggest-state' + (t.submitted_today ? '' : ' wait');
+      st.textContent = t.submitted_today ? ('已交 ' + t.submission_count + ' 稿') : '今日待交';
+      b.appendChild(sid); b.appendChild(main); b.appendChild(st);
+      b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+      b.addEventListener('click', function () { chooseTeam(t); });
+      els.suggest.appendChild(b);
+    });
+    if (!typed && state.teams.length > list.length) {
+      var more = document.createElement('div'); more.className = 'suggest-empty'; more.textContent = '还有 ' + (state.teams.length - list.length) + ' 支队伍，继续输入队名里的字可以缩小范围。'; els.suggest.appendChild(more);
+    }
+    els.suggest.hidden = false; els.name.setAttribute('aria-expanded', 'true');
+  }
+  function updateTeamNote() {
+    var typed = normName(els.name.value); var key = teamKey(typed);
+    els.note.className = 'team-note';
+    if (!typed) {
+      els.note.textContent = '直接输入你们的队名：同名老队会自动归队；第一次来就现场报名，自动领取队号。';
+      els.project.placeholder = '新队可填；老队留空沿用'; return;
+    }
+    if (!key) { els.note.classList.add('bad'); els.note.textContent = '队名里至少要有文字、数字或字母，不能只有标点或表情。'; return; }
+    var exact = findTeamByName(typed);
+    if (exact) {
+      els.note.classList.add('ok');
+      var bits = ['已识别 ' + exact.team_id + ' · ' + exact.team_name];
+      if (exact.project) bits.push('项目：' + exact.project);
+      bits.push(exact.submitted_today ? ('今天已交 ' + exact.submission_count + ' 条，可以继续补充。') : '今天还没交稿，欢迎开张。');
+      els.note.textContent = bits.join('　·　');
+      els.project.placeholder = exact.project ? ('当前：' + exact.project + '（留空沿用）') : '一句话项目（选填）';
+    } else {
+      var near = partialMatches(typed);
+      if (near.length) els.note.classList.add('warn');
+      els.note.textContent = '没有完全同名的队伍：交稿时会以新队名「' + typed + '」现场报名，自动领取队号。' + (near.length ? '如果你们已在名单里，请从联想里点选，避免建重复队。' : '');
+      els.project.placeholder = '给新队写一句话项目（选填）';
+    }
+  }
+  function prefillTeam(prefer) {
+    var params = new URLSearchParams(location.search || '');
+    var wanted = normName(prefer || params.get('team') || '');
+    var match = null;
+    if (wanted) { match = findTeamById(wanted) || findTeamByName(wanted); }
+    if (match) els.name.value = match.team_name;
+    else if (wanted) els.name.value = wanted;
+    else els.name.value = '';
+    hideSuggestions(); updateTeamNote();
+  }
+  function applyMeta(data) {
+    state.event = data.event || {}; state.stats = data.stats || {};
+    var e = state.event; var line = $('eventLine');
+    line.innerHTML = '';
+    [e.name, e.day_label, e.date].filter(Boolean).forEach(function (txt, i) { if (i > 0) { var d = document.createElement('i'); d.textContent = '◆'; line.appendChild(d); } var s = document.createElement('span'); s.textContent = txt; line.appendChild(s); });
+    $('paperNo').textContent = ('00' + ((state.stats.submissions || 0) + 1)).slice(-3);
+    if (e.name) document.title = '投稿台 · ' + e.name + ' · 航海日志';
+  }
+  function loadState(preferTeam) {
+    show('loading'); clearErr();
+    fetch('/api/state', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('bad status'); return r.json(); }).then(function (data) {
+      if (!data || data.service !== 'logbook-desk') throw new Error('not desk');
+      state.online = true; state.teams = data.teams || [];
+      applyMeta(data); prefillTeam(preferTeam);
+      setNet(true, '收稿中 · 已收 ' + state.stats.submissions + ' 稿'); show('form'); updateCount();
+    }).catch(function () {
+      state.online = false; setNet(false, '未连接'); show('down');
+    });
+  }
+  function payloadNow() {
+    var name = normName(els.name.value); var raw = els.raw.value;
+    if (!name) return { error: '请先输入你们的队名。', el: els.name };
+    if (name.length > 30) return { error: '队名最多 30 个字。', el: els.name };
+    if (!teamKey(name)) return { error: '队名里至少要有文字、数字或字母，不能只有标点或表情。', el: els.name };
+    var project = normName(els.project.value);
+    if (project.length > 80) return { error: '一句话项目最多 80 个字。', el: els.project };
+    return { payload: { team_name: name, project: project, raw_text: raw }, name: name, project: project };
+  }
+  function submit(ev) {
+    if (ev) ev.preventDefault();
+    if (state.sending) return;
+    clearErr();
+    var p = payloadNow();
+    if (p.error) { fail(p.error, p.el); return; }
+    var rawTrim = els.raw.value.replace(/\r\n/g, '\n').trim();
+    if (rawTrim.length < 8) { fail('队志太短了：至少写 8 个字，让编辑部看见你们今天做了什么。', els.raw); return; }
+    if (rawTrim.length > 3000) { fail('队志最多 3000 字，先挑今天最重要的事写。', els.raw); return; }
+    if (!/[A-Za-z0-9\u4e00-\u9fff]/.test(rawTrim)) { fail('队志里至少要有文字、数字或字母，不能只有标点或表情。', els.raw); return; }
+    state.sending = true; els.send.disabled = true; els.send.textContent = '正在敲钟…';
+    fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p.payload) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
+      .then(function (res) {
+        if (!res.body || !res.body.ok) {
+          var msg = (res.body && res.body.error) || '交稿没有成功，请再试一次。';
+          var f = res.body && res.body.field;
+          var fieldEl = f === 'raw_text' ? els.raw : (f === 'project' ? els.project : (/team_name|team_id/.test(f || '') ? els.name : null));
+          fail(msg, fieldEl); return;
+        }
+        var sub = res.body.submission || {};
+        $('doneSid').textContent = sub.submission_id || ''; $('doneTeam').textContent = (sub.team_id ? sub.team_id + ' · ' : '') + (sub.team_name || ''); $('doneTime').textContent = fmtTime(sub.received_at);
+        var who = sub.team_name || '你们';
+        var copy;
+        if (res.body.resolution === 'created_new') copy = '新队伍「' + who + '」已现场报名，队号 ' + (sub.team_id || '') + '。这段原话已经收进稿箱。等编辑部更新今天的《航海日志》，看看今天的你们被写成了什么海洋角色。';
+        else if (res.body.resolution === 'existing_by_name') copy = '已按队名自动归队到 ' + (sub.team_id || '') + ' · ' + who + '。稿件已经放进你们队的稿箱，等编辑部把今天的新故事写进《航海日志》。';
+        else copy = who + ' 的这段原话已经收进稿箱。等编辑部更新今天的《航海日志》，看看 ' + who + ' 今天被写成了什么海洋角色。';
+        $('doneCopy').textContent = copy;
+        state.lastTeamId = sub.team_id || '';
+        state.lastTeamName = who;
+        show('done');
+        setNet(true, '收稿中 · 已收 ' + ((res.body.stats && res.body.stats.submissions) || '') + ' 稿');
+        // 回执在稿纸里：把稿纸滚到视口顶部，手机与桌面都能立刻看到「收稿成功」。
+        window.setTimeout(function () {
+          try {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var paper = document.querySelector('.paper');
+            var top = paper.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 14;
+            window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+          } catch (e) {}
+        }, 30);
+      }).catch(function () { fail('网络好像断了一下，稿件还在输入框里。确认连上现场 WiFi 后再点一次「敲钟交稿」。', null); })
+      .finally(function () { state.sending = false; els.send.disabled = false; els.send.textContent = '敲钟交稿 →'; });
+  }
+  function resetForAgain() {
+    els.raw.value = ''; clearErr(); updateCount();
+    fetch('/api/state', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
+      state.teams = data.teams || []; applyMeta(data);
+      prefillTeam(state.lastTeamName || ''); show('form'); updateTeamNote(); hideSuggestions();
+      setNet(true, '收稿中 · 已收 ' + state.stats.submissions + ' 稿');
+    }).catch(function () { show('form'); });
+  }
+  els.name.addEventListener('input', function () { els.name.classList.remove('invalid'); if (!els.err.hidden) clearErr(); updateTeamNote(); renderSuggestions(); });
+  els.name.addEventListener('focus', function () { renderSuggestions(); });
+  els.name.addEventListener('click', function () { renderSuggestions(); });
+  els.name.addEventListener('blur', function () { window.setTimeout(function () { hideSuggestions(); updateTeamNote(); }, 160); });
+  els.name.addEventListener('change', function () { updateTeamNote(); });
+  els.name.addEventListener('keydown', function (ev) {
+    var buttons = els.suggest && !els.suggest.hidden ? els.suggest.querySelectorAll('.suggest-item') : [];
+    if (ev.key === 'ArrowDown') {
+      if (els.suggest.hidden) renderSuggestions();
+      buttons = els.suggest.querySelectorAll('.suggest-item');
+      if (buttons.length) { ev.preventDefault(); state.suggIndex = (state.suggIndex + 1) % buttons.length; paintSuggestion(); }
+    } else if (ev.key === 'ArrowUp') {
+      buttons = els.suggest.hidden ? [] : els.suggest.querySelectorAll('.suggest-item');
+      if (buttons.length) { ev.preventDefault(); state.suggIndex = (state.suggIndex - 1 + buttons.length) % buttons.length; paintSuggestion(); }
+    } else if (ev.key === 'Enter') {
+      if (buttons.length && state.suggIndex >= 0 && buttons[state.suggIndex]) { ev.preventDefault(); buttons[state.suggIndex].click(); }
+      else { hideSuggestions(); }
+    } else if (ev.key === 'Escape') { hideSuggestions(); }
+    else if (ev.key === 'Tab') { hideSuggestions(); }
+  });
+  els.project.addEventListener('input', function () { els.project.classList.remove('invalid'); if (!els.err.hidden) clearErr(); });
+  els.raw.addEventListener('input', function () { updateCount(); els.raw.classList.remove('invalid'); if (!els.err.hidden) clearErr(); });
+  document.querySelectorAll('#prompts .chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var prompt = btn.getAttribute('data-prompt') || ''; var ta = els.raw; var start = ta.selectionStart || 0; var end = ta.selectionEnd || 0; var before = ta.value.slice(0, start); var after = ta.value.slice(end);
+      var prefix = before && !/\n\n$/.test(before) ? (/\n$/.test(before) ? '\n' : '\n\n') : '';
+      ta.value = before + prefix + prompt + after; var pos = before.length + prefix.length + prompt.length; ta.focus(); try { ta.setSelectionRange(pos, pos); } catch (e) {}
+      updateCount(); ta.classList.remove('invalid'); if (!els.err.hidden) clearErr();
+    });
+  });
+  $('submitForm').addEventListener('submit', submit);
+  $('retryBtn').addEventListener('click', function () { loadState(); });
+  $('againBtn').addEventListener('click', resetForAgain);
+  // 成功后记录最近一次成功的队伍（state.lastTeamName），供「再交一条」自动预填
+  loadState();
+})();
+</script>
+</body>
+</html>

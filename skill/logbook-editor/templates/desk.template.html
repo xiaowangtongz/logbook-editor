@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#061520">
+<title>收稿值班台 · 航海日志</title>
+<style>
+:root{--ink:#14232e;--paper:#f6ecd6;--ivory:#f5edd9;--gold:#f2c879;--gold2:#ffe6a8;--cyan:#7fe3e0;--mint:#7ed9a3;--coral:#ff9f8a;
+--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+--serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","SimSun",serif;
+--mono:"SFMono-Regular","Cascadia Mono","Consolas","Menlo",monospace;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#f5edd9;font-family:var(--sans);
+background:
+ radial-gradient(ellipse 100% 56% at 50% -8%,#17647a 0%,rgba(23,100,122,.38) 36%,transparent 70%),
+ radial-gradient(ellipse 50% 36% at 92% 14%,rgba(127,227,224,.11),transparent 70%),
+ radial-gradient(ellipse 52% 40% at 4% 40%,rgba(242,200,121,.075),transparent 70%),
+ radial-gradient(ellipse 100% 50% at 50% 108%,#0d3145 0%,transparent 68%),
+ linear-gradient(180deg,#071b2b 0%,#071a29 50%,#05131e 100%);background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.5) 50%,transparent 51%),radial-gradient(1px 1px at 70% 18%,rgba(255,255,255,.35) 50%,transparent 51%),radial-gradient(1.4px 1.4px at 84% 64%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1px 1px at 32% 80%,rgba(255,255,255,.25) 50%,transparent 51%);background-size:260px 260px;}
+::selection{background:rgba(127,227,224,.3)}
+[hidden]{display:none!important}
+button,input{font-family:inherit}
+.wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:22px clamp(16px,3.5vw,38px) 48px;}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid rgba(242,200,121,.17);padding-bottom:13px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:rgba(244,236,214,.6);text-transform:uppercase;}
+.brandline{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);flex:none;display:inline-block}
+.dot.wait{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.dot.off{background:var(--coral);box-shadow:0 0 10px var(--coral)}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap;color:rgba(244,236,214,.8)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap;padding-top:26px}
+.eyebrow{margin:0;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,4.2vw,49px);letter-spacing:.06em;line-height:1.24;color:#fbf1d9;text-shadow:0 8px 24px rgba(0,0,0,.3)}
+.hero .sub{margin:11px 0 0;font-size:13px;line-height:1.8;color:#a9c0c0;letter-spacing:.04em}
+.hero .sub b{color:#e9dfc7;font-weight:700}
+.hero .sub i{font-style:normal;color:var(--gold);font-size:7px;margin:0 8px;vertical-align:2px;opacity:.85}
+.hero-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;cursor:pointer;border:1px solid rgba(244,236,214,.2);border-radius:999px;padding:10px 18px;font-size:12.5px;font-weight:700;letter-spacing:.05em;color:#ece6d4;background:rgba(255,255,255,.05);display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:transform .18s,background .18s,border-color .18s}
+.btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.btn.gold{color:#16252e;background:linear-gradient(135deg,#ffeab4,#f2c879 58%,#dfae61);border-color:transparent;box-shadow:0 9px 22px -11px rgba(242,200,121,.65)}
+.btn.gold:hover{background:linear-gradient(135deg,#fff2ca,#f7d58f 58%,#e8ba6f)}
+.btn.small{padding:7px 12px;font-size:11.5px}
+.btn.ghost-cyan{color:#a9efeb;border-color:rgba(127,227,224,.3);background:rgba(127,227,224,.06)}
+.share-bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px 12px;margin-top:19px;padding:11px 15px;border-radius:13px;border:1px solid rgba(127,227,224,.2);background:rgba(127,227,224,.055);font-size:12px;line-height:1.7;color:#b8d5d4}
+.share-bar.warn{border-color:rgba(255,159,138,.3);background:rgba(255,159,138,.065);color:#ffd2c6}
+.share-bar .tag{flex:none;font-size:10px;font-weight:800;letter-spacing:.14em;color:#071b2b;background:var(--cyan);padding:3px 8px;border-radius:4px}
+.share-bar.warn .tag{background:var(--coral);color:#32140d}
+.share-bar code{font-family:var(--mono);font-size:12px;font-weight:700;color:#eef8f2;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:4px 9px;word-break:break-all}
+.share-bar .spacer{flex:1}
+.entry-row{display:flex;align-items:stretch;gap:11px;margin-top:19px}
+.entry-row .share-bar{flex:1;min-width:0;margin-top:0;align-content:center}
+.qr-launch{flex:none;width:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 10px 8px;border-radius:13px;border:1px solid rgba(242,200,121,.42);background:rgba(242,200,121,.075);color:#ffe3a6;cursor:pointer;font:inherit;transition:transform .18s,background .18s,border-color .18s}
+.qr-launch:hover{background:rgba(242,200,121,.14);border-color:rgba(242,200,121,.7);transform:translateY(-2px)}
+.qr-launch:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.qr-launch img{display:block;width:94px;height:94px;border-radius:8px;background:#fffaf0;box-shadow:0 5px 16px rgba(0,0,0,.35)}
+.qr-launch span{font-size:10.5px;font-weight:800;letter-spacing:.1em;white-space:nowrap}
+.qr-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 14px;background:rgba(2,11,18,.82);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.qr-dialog{position:relative;width:min(440px,94vw);margin:auto;text-align:center;padding:25px 26px 20px;border-radius:24px;border:1px solid rgba(242,200,121,.33);background:radial-gradient(ellipse 100% 65% at 50% 0%,rgba(127,227,224,.16),transparent 70%),linear-gradient(165deg,#11384b 0%,#0a2234 52%,#071824 100%);box-shadow:0 44px 100px -30px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.09) inset}
+.qr-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(244,236,214,.22);background:rgba(255,255,255,.055);color:#f3e9d0;cursor:pointer;font:inherit;font-size:21px;line-height:1;display:grid;place-items:center;transition:background .18s,transform .18s}
+.qr-close:hover{background:rgba(255,255,255,.13);transform:rotate(90deg)}
+.qr-close:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.qr-eyebrow{margin:0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.24em;color:var(--gold)}
+.qr-dialog h2{margin:6px 0 0;font-family:var(--serif);font-weight:900;font-size:25px;letter-spacing:.05em;color:#fff3d7;line-height:1.35}
+.qr-sub{margin:6px auto 0;max-width:330px;font-size:11.5px;line-height:1.72;color:#a9c5c4}
+.qr-frame{width:max-content;max-width:100%;margin:13px auto 0;padding:9px;border-radius:16px;background:#fffaf0;box-shadow:0 20px 40px -18px rgba(0,0,0,.8),0 0 0 1px rgba(242,200,121,.28)}
+.qr-frame img{display:block;width:min(254px,64vw);height:auto;aspect-ratio:1/1;border-radius:4px;background:#fffaf0}
+.qr-url{margin:10px auto 0;max-width:100%;font-family:var(--mono);font-size:10.5px;font-weight:700;line-height:1.55;color:#d9ece7;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;word-break:break-all}
+.qr-hint{margin:8px auto 0;font-size:10px;line-height:1.68;color:#829fa2}
+.qr-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+.qr-actions .btn{text-decoration:none}
+.stats{margin-top:19px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat{position:relative;overflow:hidden;padding:16px 18px 15px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 20px 36px -28px rgba(0,0,0,.8)}
+.stat::after{content:"";position:absolute;right:-22px;bottom:-34px;width:110px;height:110px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--glow,rgba(242,200,121,.22)),transparent 68%)}
+.stat .lab{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.12em;color:#9bb6b7}
+.stat .num{margin-top:5px;font-family:var(--serif);font-weight:900;font-size:42px;line-height:1.1;color:#fdf3db;font-variant-numeric:tabular-nums}
+.stat .num small{font-family:var(--sans);font-size:12px;font-weight:600;color:#91adad;letter-spacing:.04em;margin-left:5px}
+.stat .foot{margin-top:3px;font-size:11px;color:#7f9a9c;letter-spacing:.03em}
+.stat.a{--glow:rgba(127,227,224,.22)} .stat.b{--glow:rgba(126,217,163,.22)} .stat.c{--glow:rgba(255,159,138,.22)} .stat.d{--glow:rgba(242,200,121,.22)}
+.stat.c .num{color:#ffd6c8}
+.coverage{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:11px;color:#9ab3b4;letter-spacing:.04em}
+.coverage .bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.coverage .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7fe3e0,#f2c879);transition:width .5s ease}
+.coverage b{color:#ffe2a1;font-family:var(--mono);font-size:11px;letter-spacing:.04em;min-width:36px;text-align:right}
+.columns{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:18px;margin-top:19px;align-items:start}
+.panel{border-radius:20px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(165deg,rgba(255,255,255,.062),rgba(255,255,255,.022));box-shadow:0 26px 48px -32px rgba(0,0,0,.8);padding:20px 20px 19px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px 12px;margin-bottom:4px}
+.panel-title{display:flex;align-items:center;gap:9px;min-width:0}
+.panel h2{margin:0;font-family:var(--serif);font-weight:900;font-size:23px;letter-spacing:.05em;color:#f8edcf}
+.count-badge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:999px;border:1px solid rgba(242,200,121,.3);color:#ffe0a0;background:rgba(242,200,121,.08);white-space:nowrap}
+.panel-desc{margin:6px 0 13px;font-size:11.5px;line-height:1.72;color:#8fa9ab;letter-spacing:.02em}
+.roster-list{display:flex;flex-direction:column;gap:8px}
+.roster-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.085);background:rgba(255,255,255,.035);transition:background .2s,border-color .2s}
+.roster-item:hover{background:rgba(255,255,255,.065);border-color:rgba(242,200,121,.24)}
+.roster-item.done{border-left:3px solid var(--mint);padding-left:10px}
+.roster-item.waiting{border-left:3px solid rgba(242,200,121,.65);border-style:dashed;border-left-style:solid}
+.roster-id{flex:none;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;color:#b8cfcb;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:3px 7px}
+.roster-main{flex:1;min-width:0}
+.roster-name{font-size:14px;font-weight:800;color:#f7eedb;letter-spacing:.02em;line-height:1.45;overflow-wrap:anywhere}
+.roster-project{font-size:11px;color:#8da6a8;line-height:1.55;margin-top:1px;overflow-wrap:anywhere}
+.roster-status{flex:none;text-align:right;font-size:10.5px;line-height:1.55;white-space:nowrap}
+.roster-status .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em}
+.done .roster-status .pill{color:#bdf3d1;background:rgba(126,217,163,.1);border:1px solid rgba(126,217,163,.25)}
+.waiting .roster-status .pill{color:#ffe0a0;background:rgba(242,200,121,.08);border:1px solid rgba(242,200,121,.25)}
+.roster-status .time{display:block;margin-top:2px;color:#819c9e;font-family:var(--mono);font-size:9px;letter-spacing:.03em}
+.icon-btn{flex:none;appearance:none;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#b8d0ce;width:28px;height:28px;border-radius:8px;font-size:13px;line-height:1;display:grid;place-items:center;transition:background .18s,border-color .18s;padding:0}
+.icon-btn:hover{background:rgba(127,227,224,.1);border-color:rgba(127,227,224,.32)}
+.icon-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.empty{padding:20px 14px;border:1px dashed rgba(255,255,255,.16);border-radius:13px;color:#93acad;font-size:12.5px;line-height:1.9;text-align:center}
+.nudge{margin-top:12px;padding:11px 13px;border-radius:12px;border:1px solid rgba(242,200,121,.17);background:rgba(242,200,121,.045);font-size:11.5px;line-height:1.8;color:#b9cbc3}
+.nudge b{color:#ffe0a0;letter-spacing:.05em}
+.nudge .names{color:#eadfc5;overflow-wrap:anywhere}
+.nudge .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px 10px;margin-top:7px}
+.nudge.all{border-color:rgba(126,217,163,.24);background:rgba(126,217,163,.06);color:#c8ecd4}
+.add-team{margin-top:15px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.add-team h3{margin:0 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.11em;color:#a9c0bf}
+.add-form{display:flex;flex-wrap:wrap;gap:7px}
+.add-form input{flex:1 1 120px;min-width:0;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.13);border-radius:9px;padding:8px 10px;color:#f4ecd9;font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s}
+.add-form input::placeholder{color:#6f8c90}
+.add-form input:focus{border-color:rgba(127,227,224,.5);box-shadow:0 0 0 3px rgba(127,227,224,.1)}
+.add-form button{flex:none}
+.feed-list{display:flex;flex-direction:column;gap:11px}
+.feed-item{position:relative;color:var(--ink);border-radius:7px 19px 7px 19px;padding:14px 15px 12px;background:radial-gradient(circle at 10% 0%,rgba(255,255,255,.8),transparent 34%),linear-gradient(155deg,#fdf7e9,#f3e8d1 58%,#eddfc3);box-shadow:0 14px 24px -18px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.8) inset;overflow:hidden}
+.feed-item::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#f2c879,rgba(242,200,121,.3) 50%,transparent)}
+.feed-item:nth-child(3n+2)::before{background:linear-gradient(90deg,#7ed9a3,rgba(126,217,163,.3) 50%,transparent)}
+.feed-item:nth-child(3n+3)::before{background:linear-gradient(90deg,#8bc9ff,rgba(139,201,255,.3) 50%,transparent)}
+.feed-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.sid{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;color:#f8eed8;background:#1b3543;border-radius:5px;padding:3px 7px}
+.sid + .team{font-size:13.5px;font-weight:800;color:#152c38;letter-spacing:.02em}
+.feed-team-id{font-family:var(--mono);font-size:9px;color:#8b7b60;font-weight:700;letter-spacing:.04em}
+.latest-tag{font-size:9px;font-weight:800;letter-spacing:.07em;color:#186049;background:rgba(52,160,116,.13);border:1px solid rgba(34,132,94,.24);border-radius:999px;padding:1px 7px}
+.feed-time{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:700;color:#8f7e62;white-space:nowrap;letter-spacing:.02em}
+.feed-project{font-size:10.5px;color:#766b57;margin-top:3px;letter-spacing:.02em}
+.feed-text{margin:8px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;color:#263b44;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.012em}
+.feed-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(20,35,46,.1)}
+.feed-meta{font-size:10px;color:#8b7d66;letter-spacing:.03em}
+.copy-raw{appearance:none;cursor:pointer;border:1px solid rgba(20,35,46,.17);background:rgba(255,255,255,.4);color:#3c4e55;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:700;letter-spacing:.03em;display:inline-flex;align-items:center;gap:4px;transition:background .18s}
+.copy-raw:hover{background:#fff}
+.copy-raw:focus-visible{outline:2px solid #b6873f;outline-offset:2px}
+.copy-raw.danger{color:#994234;border-color:rgba(153,66,52,.24);background:rgba(153,66,52,.06)}
+.copy-raw.danger:hover{background:rgba(153,66,52,.14)}
+.feed-actions{display:inline-flex;align-items:center;gap:6px;flex:none}
+.feed-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}
+.search-box{position:relative;flex:1 1 190px;min-width:0}
+.search-box input{appearance:none;width:100%;font:inherit;font-size:12px;color:#f2ecdb;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:8px 13px 8px 33px;outline:none;transition:border-color .2s,box-shadow .2s}
+.search-box input::placeholder{color:#769296}
+.search-box input:focus{border-color:rgba(127,227,224,.5);box-shadow:0 0 0 3px rgba(127,227,224,.1)}
+.search-box::before{content:"";position:absolute;left:12px;top:50%;width:9px;height:9px;border:1.6px solid #83a4a6;border-radius:50%;transform:translateY(-62%);pointer-events:none}
+.search-box::after{content:"";position:absolute;left:21px;top:50%;width:5px;height:1.6px;background:#83a4a6;transform:rotate(45deg);transform-origin:left center;pointer-events:none;margin-top:3px}
+.latest-only{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#a9c2c1;cursor:pointer;white-space:nowrap;user-select:none}
+.latest-only input{accent-color:#f2c879;width:14px;height:14px;margin:0;cursor:pointer}
+.filter-count{font-family:var(--mono);font-size:9.5px;color:#88a5a7;letter-spacing:.04em;white-space:nowrap;margin-left:auto}
+.feed-empty{padding:28px 18px;border:1px dashed rgba(255,255,255,.16);border-radius:13px;text-align:center;color:#96afb0;font-size:12.5px;line-height:1.95}
+.feed-empty b{display:block;font-family:var(--serif);font-size:19px;color:#f5ecd6;letter-spacing:.06em;margin-bottom:4px;font-weight:900}
+.howto{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px;margin-top:18px}
+.step{flex:1 1 210px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.03)}
+.step .n{flex:none;width:23px;height:23px;border-radius:50%;border:1px solid rgba(242,200,121,.47);color:#ffe1a1;display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:12px;margin-top:1px}
+.step b{display:block;font-size:12px;color:#ecdfc0;letter-spacing:.05em;margin-bottom:2px;font-weight:800}
+.step span{font-size:10.5px;line-height:1.72;color:#8da7a8;display:block}
+.foot{margin-top:22px;text-align:center;font-size:10.5px;line-height:1.9;color:#6f8c90;letter-spacing:.05em}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);opacity:0;pointer-events:none;max-width:90vw;text-align:center;background:#132d3d;color:#f8efd9;border:1px solid rgba(242,200,121,.36);border-radius:999px;padding:10px 18px;font-size:12.5px;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:rgba(255,159,138,.55);color:#ffd6cc}
+@media(max-width:1020px){
+ .columns{grid-template-columns:1fr}
+ .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .wrap{padding:15px 14px 36px}
+ .entry-row{flex-wrap:wrap}
+ .entry-row .share-bar{flex-basis:100%}
+ .qr-launch{width:100%;flex-direction:row;padding:8px 12px}
+ .qr-launch img{width:72px;height:72px}
+ .topline{font-size:8.5px;letter-spacing:.1em;gap:8px}
+ .hero{padding-top:21px;gap:15px}
+ h1{font-size:33px}
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat{padding:13px 14px;border-radius:14px}
+ .stat .num{font-size:34px}
+ .panel{padding:17px 14px 16px;border-radius:17px}
+ .feed-text{font-size:14px}
+ .feed-time{margin-left:0;flex-basis:100%;margin-top:-1px}
+ .roster-status{white-space:normal}
+ .howto{gap:7px}
+ .foot{font-size:9.5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <span class="brandline"><span class="dot" id="liveDot"></span>编辑部 · 收稿值班台 <span style="opacity:.45">/</span> LOGBOOK DESK</span>
+    <span class="clock" id="clock">--:--:--</span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">EDITORIAL CONTROL ROOM · 仅本机可见</p>
+      <h1>今天的稿，收齐了吗？</h1>
+      <p class="sub" id="eventLine">正在读取今日场次…</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn ghost-cyan" id="openShow" href="/show" target="_blank" rel="noopener">投屏展示 ↗</a>
+      <a class="btn ghost-cyan" id="openSite" href="/" target="_blank" rel="noopener">打开今日样刊 ↗</a>
+      <button class="btn" id="refreshBtn" type="button">↻ 刷新</button>
+    </div>
+  </header>
+
+  <div class="entry-row" id="entryRow" hidden>
+    <div class="share-bar" id="shareBar" hidden></div>
+    <button class="qr-launch" id="entryQrBtn" type="button" hidden aria-label="放大手机投稿入口二维码，供大家扫码">
+      <img id="entryQrThumb" alt="" width="94" height="94">
+      <span>扫码投稿 · 点我放大</span>
+    </button>
+  </div>
+
+  <section class="stats" aria-label="收稿概览">
+    <div class="stat-grid">
+      <div class="stat a"><div class="lab"><span class="dot" style="background:#7fe3e0;box-shadow:0 0 8px #7fe3e0"></span>已报名队伍</div><div class="num" id="statTeams">0<small>支</small></div><div class="foot">自动报名 + 主编登记</div></div>
+      <div class="stat b"><div class="lab"><span class="dot" style="background:#7ed9a3;box-shadow:0 0 8px #7ed9a3"></span>今日已交稿</div><div class="num" id="statDone">0<small>支</small></div><div class="foot">至少交过一条队志</div></div>
+      <div class="stat c"><div class="lab"><span class="dot wait"></span>还在憋大招</div><div class="num" id="statWait">0<small>支</small></div><div class="foot" id="waitFoot">待交稿队伍</div></div>
+      <div class="stat d"><div class="lab"><span class="dot" style="background:#f2c879;box-shadow:0 0 8px #f2c879"></span>收到稿件</div><div class="num" id="statSubs">0<small>份</small></div><div class="foot">同一队可多次补充</div></div>
+    </div>
+    <div class="coverage"><span>今日交稿覆盖率</span><div class="bar"><i id="coverBar"></i></div><b id="coverText">0%</b></div>
+  </section>
+
+  <main class="columns">
+    <section class="panel" aria-labelledby="rosterTitle">
+      <div class="panel-head">
+        <div class="panel-title"><h2 id="rosterTitle">队伍进度</h2><span class="count-badge" id="rosterCount">0 支</span></div>
+      </div>
+      <p class="panel-desc">已交稿的亮绿灯；还在憋大招的亮金灯。点右侧小链可复制这支队的专属投稿链接，单独去催。</p>
+      <div class="roster-list" id="rosterList"></div>
+      <div class="nudge" id="nudgeBox" hidden></div>
+      <div class="add-team">
+        <h3>＋ 先登记一支队伍 / 现场加队</h3>
+        <form class="add-form" id="addTeamForm" autocomplete="off">
+          <input id="addTeamName" type="text" maxlength="30" placeholder="队伍名（必填）" aria-label="新队伍名">
+          <input id="addTeamProject" type="text" maxlength="60" placeholder="一句话项目（选填）" aria-label="新队伍一句话项目">
+          <button class="btn small gold" id="addTeamBtn" type="submit">登记队伍</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="feedTitle">
+      <div class="panel-head">
+        <div class="panel-title"><h2 id="feedTitle">来稿流水</h2><span class="count-badge" id="feedCount">0 份</span></div>
+        <div class="hero-actions">
+          <button class="btn small gold" id="exportBtn" type="button">⇩ 导出 submissions.json</button>
+        </div>
+      </div>
+      <p class="panel-desc">最新稿件在最上面。可按队名/稿号/原文搜索，或只看每队最新主线；「撤回」会移入本机存档、不复用稿号。导出文件直接交给 Agent：<code style="font-family:var(--mono);font-size:10.5px;color:#b9d2d0">validate_archive.py --submissions</code>。</p>
+      <div class="feed-tools">
+        <div class="search-box"><input id="feedSearch" type="search" placeholder="搜索队名、队号、稿号或队志内容…" aria-label="搜索稿件" autocomplete="off"></div>
+        <label class="latest-only"><input id="latestOnly" type="checkbox"> 只看每队最新主线</label>
+        <span class="filter-count" id="filterCount"></span>
+      </div>
+      <div class="feed-list" id="feedList"></div>
+    </section>
+  </main>
+
+  <section class="howto" aria-label="出刊三步">
+    <div class="step"><span class="n">1</span><div><b>队伍交稿</b><span>把手机投稿页发到选手群；同 WiFi 扫码/点链接，填队名与今日原话队志。</span></div></div>
+    <div class="step"><span class="n">2</span><div><b>导出给 Agent</b><span>点右上「导出 submissions.json」，把文件交给 logbook-editor 作为真实投稿输入。</span></div></div>
+    <div class="step"><span class="n">3</span><div><b>校验 → 出刊</b><span>Agent 写角色卡、逐字核验引文、构建 H5；刷新就见到新一期，值班台也自动更新。</span></div></div>
+  </section>
+
+  <footer class="foot">航海日志 · 编辑部｜收稿数据只存在这台机器上 &nbsp;·&nbsp; 值班台仅 127.0.0.1 可访问，不要公开转发</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="qr-overlay" id="qrOverlay" hidden>
+  <div class="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <button class="qr-close" id="qrClose" type="button" aria-label="关闭二维码">×</button>
+    <p class="qr-eyebrow">SCAN TO SUBMIT · 扫码投稿</p>
+    <h2 id="qrTitle">扫一扫，交今天的队志。</h2>
+    <p class="qr-sub" id="qrSub">同一 WiFi 下用手机相机扫码，直接打开投稿台。</p>
+    <div class="qr-frame"><img id="qrImage" alt="投稿二维码" width="314" height="314"></div>
+    <div class="qr-url" id="qrUrl"></div>
+    <p class="qr-hint">手机需与这台电脑在同一 WiFi。打不开时先检查 Windows 防火墙是否允许「专用网络」，以及是否用了正确的局域网 IP。</p>
+    <div class="qr-actions">
+      <button class="btn small ghost-cyan" id="qrCopy" type="button">复制链接</button>
+      <a class="btn small gold" id="qrDownload" href="#" download="logbook-qr-entry.png">下载 PNG</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var desk = null;
+  var timer = null;
+  var qrState = { url: '', opener: null };
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(text, isErr) { var t = $('toast'); t.textContent = text; t.classList.toggle('err', !!isErr); t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  function fmtClock(d) { function p(n) { return (n < 10 ? '0' : '') + n; } return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  function parseDate(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? null : d; }
+  function fmtHM(iso) { var d = parseDate(iso); if (!d) return '--:--'; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function fmtFull(iso) { var d = parseDate(iso); if (!d) return ''; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) { return navigator.clipboard.writeText(text); }
+    return new Promise(function (resolve, reject) {
+      try { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); ok ? resolve() : reject(new Error('copy failed')); } catch (e) { reject(e); }
+    });
+  }
+  function api(path, options) {
+    return fetch(path, Object.assign({ cache: 'no-store' }, options || {})).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || ('请求失败（' + r.status + '）')); return j; });
+    });
+  }
+
+  function qrSrc(text, scale, download) { return '/api/qr.png?text=' + encodeURIComponent(text) + '&scale=' + (scale || 8) + (download ? '&download=1' : ''); }
+  function openQr(title, sub, url, filename) {
+    qrState.url = url; qrState.opener = document.activeElement || null;
+    $('qrTitle').textContent = title; $('qrSub').textContent = sub; $('qrUrl').textContent = url;
+    var img = $('qrImage'); img.alt = title + ' 二维码'; img.src = qrSrc(url, 8, false);
+    var dl = $('qrDownload'); dl.href = qrSrc(url, 8, true); dl.download = filename || 'logbook-qr.png';
+    $('qrCopy').textContent = '复制链接'; $('qrOverlay').hidden = false;
+    try { $('qrClose').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeQr() {
+    var o = $('qrOverlay'); if (o.hidden) return; o.hidden = true;
+    if (qrState.opener && typeof qrState.opener.focus === 'function') { try { qrState.opener.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderShare(d) {
+    var bar = $('shareBar'); bar.hidden = false;
+    var row = $('entryRow'); row.hidden = false;
+    var qrBtn = $('entryQrBtn');
+    if (d.lan_enabled) {
+      bar.className = 'share-bar';
+      bar.innerHTML = '<span class="tag">手机投稿入口</span><span>同一 WiFi 下，把这条发给各队，或直接让大家扫右边二维码（末尾加 <code style="display:inline;padding:1px 4px">?team=队伍名</code> 可自动预填队名）：</span><code>' + esc(d.share_url) + '</code><span class="spacer"></span><button class="btn small ghost-cyan" data-copy="' + esc(d.share_url) + '" type="button">复制入口</button><a class="btn small" href="' + esc(d.share_url) + '" target="_blank" rel="noopener">预览投稿页 ↗</a>';
+      qrBtn.hidden = false;
+      var src = qrSrc(d.share_url, 4, false);
+      var thumb = $('entryQrThumb'); if (thumb.getAttribute('src') !== src) thumb.src = src;
+    } else {
+      bar.className = 'share-bar warn';
+      bar.innerHTML = '<span class="tag">提示</span><span>现在只监听本机（127.0.0.1），手机还投不了稿。要现场收稿，请停掉后用 <code>--host 0.0.0.0 --port ' + esc(d.port || 8787) + '</code> 重启；本机可以先预览：</span><a class="btn small ghost-cyan" href="/submit" target="_blank" rel="noopener">打开本机投稿页 ↗</a>';
+      qrBtn.hidden = true;
+    }
+  }
+
+  function renderRoster(d) {
+    var box = $('rosterList');
+    if (!d.teams.length) {
+      box.innerHTML = '<div class="empty">还没有队伍报名。<br>把手机投稿入口发到群里，第一支来稿的队伍会自动登记；也可以在下面先手工登记。</div>';
+    } else {
+      box.innerHTML = d.teams.map(function (t) {
+        var done = t.submitted_today;
+        var linkBtn = d.lan_enabled ? '<button class="icon-btn" type="button" data-teamlink="' + esc(t.team_name) + '" title="复制「' + esc(t.team_name) + '」的专属投稿链接（自动预填队名）" aria-label="复制 ' + esc(t.team_name) + ' 的专属投稿链接">🔗</button><button class="icon-btn" type="button" data-teamqr="' + esc(t.team_id) + '" title="显示「' + esc(t.team_name) + '」的专属二维码（预填队名）" aria-label="显示 ' + esc(t.team_name) + ' 的专属二维码"><span style="font-size:8px;font-weight:800;letter-spacing:-.02em">QR</span></button>' : '';
+        return '<div class="roster-item ' + (done ? 'done' : 'waiting') + '">' +
+          '<span class="roster-id">' + esc(t.team_id) + '</span>' +
+          '<div class="roster-main"><div class="roster-name">' + esc(t.team_name) + '</div>' + (t.project ? '<div class="roster-project">' + esc(t.project) + '</div>' : '') + '</div>' +
+          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + linkBtn +
+          '</div>';
+      }).join('');
+    }
+    var waiting = d.teams.filter(function (t) { return !t.submitted_today; });
+    var nudge = $('nudgeBox');
+    if (d.teams.length && !waiting.length) {
+      nudge.hidden = false; nudge.className = 'nudge all';
+      nudge.innerHTML = '<b>🎉 全员到稿！</b> <span class="names">' + d.stats.teams + ' 支队伍都交了今天的队志，可以导出开编了。</span>';
+    } else if (waiting.length) {
+      nudge.hidden = false; nudge.className = 'nudge';
+      var names = waiting.map(function (t) { return t.team_name; }).join('、');
+      nudge.innerHTML = '<b>还差 ' + waiting.length + ' 支：</b><span class="names">' + esc(names) + '</span><div class="row"><span style="color:#8fa9a9">复制催稿文案，连同上面的投稿入口一起发到群里。</span><button class="btn small" id="copyNudge" type="button">复制催稿名单</button></div>';
+    } else { nudge.hidden = true; }
+  }
+
+  function renderFeed(d) {
+    var box = $('feedList');
+    var all = d.submissions || [];
+    if (!all.length) {
+      $('filterCount').textContent = '';
+      box.innerHTML = '<div class="feed-empty"><b>稿箱还是空的</b>把投稿入口发到选手群，等第一声钟响。<br>每来一条，这里会自动出现（约 5 秒刷新一次）。</div>';
+      return;
+    }
+    var latest = {};
+    all.forEach(function (s) { if (!(s.team_id in latest)) latest[s.team_id] = s.submission_id; });
+    var q = ($('feedSearch').value || '').trim().toLowerCase();
+    var onlyLatest = $('latestOnly').checked;
+    var shown = all.filter(function (s) {
+      if (onlyLatest && latest[s.team_id] !== s.submission_id) return false;
+      if (!q) return true;
+      var hay = [s.submission_id, s.team_id, s.team_name, s.project || '', s.raw_text || ''].join('\n').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    $('filterCount').textContent = (q || onlyLatest) ? ('筛出 ' + shown.length + ' / ' + all.length + ' 份') : ('共 ' + all.length + ' 份');
+    if (!shown.length) {
+      box.innerHTML = '<div class="feed-empty"><b>没有匹配的稿件</b>换个关键词，或清空搜索 / 取消「只看最新主线」。</div>';
+      return;
+    }
+    box.innerHTML = shown.map(function (s) {
+      return '<article class="feed-item">' +
+        '<div class="feed-head"><span class="sid">' + esc(s.submission_id) + '</span><span class="team">' + esc(s.team_name) + '</span><span class="feed-team-id">' + esc(s.team_id) + '</span>' + (latest[s.team_id] === s.submission_id ? '<span class="latest-tag">最新主线</span>' : '') + '<span class="feed-time" title="' + esc(s.received_at || '') + '">收稿 ' + esc(fmtFull(s.received_at)) + '</span></div>' +
+        (s.project ? '<div class="feed-project">项目 · ' + esc(s.project) + '</div>' : '') +
+        '<p class="feed-text">' + esc(s.raw_text) + '</p>' +
+        '<div class="feed-foot"><span class="feed-meta">' + esc(String(s.raw_text || '').length) + ' 字 · 原文原话，编辑部不改写</span><span class="feed-actions"><button class="copy-raw" type="button" data-raw="' + esc(s.submission_id) + '">复制原话</button><button class="copy-raw danger" type="button" data-del="' + esc(s.submission_id) + '" data-team="' + esc(s.team_name) + '" title="撤回这份稿件（软删除，可在数据文件找回）">撤回</button></span></div>' +
+        '</article>';
+    }).join('');
+  }
+
+  function render(d) {
+    desk = d;
+    var e = d.event || {}; var st = d.stats || {};
+    var line = $('eventLine'); line.innerHTML = '';
+    [e.name, e.day_label, e.date].filter(Boolean).forEach(function (txt, i) { if (i) { var it = document.createElement('i'); it.textContent = '◆'; line.appendChild(it); } var b = document.createElement('b'); b.textContent = txt; line.appendChild(b); });
+    document.title = '收稿值班台 · ' + (e.name || '航海日志');
+    $('statTeams').innerHTML = st.teams + '<small>支</small>';
+    $('statDone').innerHTML = st.submitted_teams + '<small>支</small>';
+    $('statWait').innerHTML = st.waiting_teams + '<small>支</small>';
+    $('statSubs').innerHTML = st.submissions + '<small>份</small>';
+    var pct = st.teams ? Math.round(st.submitted_teams / st.teams * 100) : 0;
+    $('coverBar').style.width = pct + '%'; $('coverText').textContent = pct + '%';
+    $('waitFoot').textContent = st.waiting_teams ? '还差 ' + st.waiting_teams + ' 支没交稿' : '全员到齐';
+    $('rosterCount').textContent = st.teams + ' 支';
+    $('feedCount').textContent = st.submissions + ' 份';
+    renderShare(d);
+    renderRoster(d);
+    renderFeed(d);
+    $('liveDot').className = 'dot';
+  }
+
+  function load(silent) {
+    return api('/api/desk').then(function (d) { render(d); if (!silent) toast('已刷新 · 数据是最新的'); })
+      .catch(function (err) { $('liveDot').className = 'dot off'; if (!silent) toast('读取失败：' + err.message, true); });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-copy],[data-teamlink],[data-teamqr],[data-del],[data-raw],#copyNudge,#entryQrBtn,#qrCopy,#qrClose') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-copy')) { copyText(t.getAttribute('data-copy')).then(function () { toast('投稿入口已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中链接复制', true); }); }
+    else if (t.hasAttribute('data-teamlink')) { var tname = t.getAttribute('data-teamlink'); var url = desk.share_url + '?team=' + encodeURIComponent(tname); copyText(url).then(function () { toast('已复制「' + tname + '」的专属投稿链接 ✓'); }).catch(function () { toast('复制失败，请手动复制：' + url, true); }); }
+    else if (t.hasAttribute('data-teamqr')) { var qid = t.getAttribute('data-teamqr'); var qt = (desk.teams || []).filter(function (x) { return x.team_id === qid; })[0]; if (qt) openQr('扫码交稿 · ' + qt.team_name, '已自动预填队名「' + qt.team_name + '」（' + qt.team_id + '）。把这页给队伍看，或把链接/二维码单发给 TA 催稿。', desk.share_url + '?team=' + encodeURIComponent(qt.team_name), 'logbook-qr-' + qt.team_id + '.png'); }
+    else if (t.id === 'entryQrBtn') { if (!desk || !desk.lan_enabled) { toast('当前只监听本机，先以 --host 0.0.0.0 重启才能手机扫码。', true); return; } openQr('扫一扫，交今天的队志。', '同一 WiFi 下用手机相机扫码，直接打开《航海日志》投稿台。', desk.share_url, 'logbook-qr-entry.png'); }
+    else if (t.id === 'qrCopy') { copyText(qrState.url).then(function () { $('qrCopy').textContent = '已复制 ✓'; toast('链接已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中链接', true); }); }
+    else if (t.id === 'qrClose') { closeQr(); }
+    else if (t.hasAttribute('data-del')) { var dsid = t.getAttribute('data-del'); var dteam = t.getAttribute('data-team') || ''; if (!window.confirm('确定撤回 ' + dsid + '（' + dteam + '）这份稿件吗？\n\n撤回后会从来稿流水和导出文件中移除，队伍状态可能回到「待交稿」。原文不会彻底删除，可在本机数据文件的 deleted_submissions 中找回。')) return; t.disabled = true; api('/api/submissions/' + encodeURIComponent(dsid), { method: 'DELETE' }).then(function (j) { toast('已撤回 ' + dsid + ' · 可继续收稿或让该队重新提交'); return load(true); }).catch(function (err) { toast('撤回失败：' + err.message, true); t.disabled = false; }); }
+    else if (t.hasAttribute('data-raw')) { var sid = t.getAttribute('data-raw'); var sub = (desk.submissions || []).filter(function (x) { return x.submission_id === sid; })[0]; if (sub) { copyText(sub.raw_text).then(function () { toast(sid + ' 原文已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中文字', true); }); } }
+    else if (t.id === 'copyNudge' && desk) { var waiting = desk.teams.filter(function (x) { return !x.submitted_today; }); if (!waiting.length) { toast('全员已交稿，不用催啦 🎉'); return; } var msg = '【航海日志 · 催稿】' + waiting.map(function (x) { return x.team_name + '（' + x.team_id + '）'; }).join('、') + ' 还没交今天的队志。点这里投稿：' + desk.share_url + '?team=' + encodeURIComponent(waiting[0].team_name) + '　写清楚今天做了什么、结果如何、明天想攻哪关，就有机会上高光角色卡！'; copyText(msg).then(function () { toast('催稿名单已复制 ✓'); }).catch(function () { toast('复制失败，请手动复制', true); }); }
+  });
+
+  $('qrOverlay').addEventListener('click', function (ev) { if (ev.target === $('qrOverlay')) closeQr(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('qrOverlay').hidden) closeQr(); });
+  $('feedSearch').addEventListener('input', function () { if (desk) renderFeed(desk); });
+  $('latestOnly').addEventListener('change', function () { if (desk) renderFeed(desk); });
+  $('refreshBtn').addEventListener('click', function () { load(false); });
+  $('exportBtn').addEventListener('click', function () { if (!desk) return; var a = document.createElement('a'); a.href = '/api/export?download=1'; a.download = 'submissions.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); toast('正在导出 submissions.json —— 交给 Agent 的 validate_archive.py 与出刊流程'); });
+  $('addTeamForm').addEventListener('submit', function (ev) {
+    ev.preventDefault(); var name = $('addTeamName').value.trim(); var project = $('addTeamProject').value.trim();
+    if (!name) { toast('先填队伍名', true); $('addTeamName').focus(); return; }
+    $('addTeamBtn').disabled = true;
+    api('/api/teams', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ team_name: name, project: project }) })
+      .then(function (j) { $('addTeamName').value = ''; $('addTeamProject').value = ''; toast(j.created ? ('已登记 ' + j.team.team_id + ' · ' + j.team.team_name) : ('队伍已在名单：' + j.team.team_name)); return load(true); })
+      .catch(function (err) { toast(err.message, true); })
+      .finally(function () { $('addTeamBtn').disabled = false; });
+  });
+
+  function tickClock() { $('clock').textContent = fmtClock(new Date()); }
+  tickClock(); setInterval(tickClock, 1000);
+  load(true);
+  timer = setInterval(function () { if (!document.hidden) load(true); }, 5000);
+})();
+</script>
+</body>
+</html>

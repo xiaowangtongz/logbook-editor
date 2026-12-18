@@ -1,0 +1,629 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""航海日志 · 收稿台 / 值班台（仅 Python 标准库）。
+
+一个给黑客松现场用的小型投稿服务：
+  /submit  手机友好的投稿页：选队伍或现场报名 → 写下今天的真实队志；
+  /desk    仅本机可开的「收稿值班台」：进度、催稿名单、来稿流水、导出；
+  /api/*   供页面与 Agent 使用的 JSON 接口（导出格式直接喂给 validate_archive.py）；
+  /        返回 --site 指定的最新样刊 H5（每次请求现读文件，重新构建后刷新即可）。
+
+典型用法（在活动局域网里收集投稿）：
+  python scripts/desk_server.py --data-dir work/desk --day 01 \
+      --event "HACKFLOWS S1" --day-label "DAY 01 · OPEN" \
+      --site work/site/index.html --host 0.0.0.0 --port 8787
+
+安全边界：/desk、/api/desk、/api/export、/api/teams 只允许来自本机回环地址的请求；
+公网/局域网只暴露投稿页、样刊与最小状态。/api/export 含投稿原文，不要公开转发。
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import io
+import json
+import os
+import re
+import socket
+import sys
+import threading
+import traceback
+import unicodedata
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATES = ROOT / "templates"
+VERSION = "1.4"
+# 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
+# 随技能一起分发，无需安装、无需联网。
+sys.path.insert(0, str(ROOT / "vendor"))
+try:
+    import segno  # type: ignore
+except Exception:  # pragma: no cover - 仅在 vendor 被误删时发生
+    segno = None
+MAX_BODY = 64 * 1024
+DAY_RE = re.compile(r"^[A-Za-z0-9_-]{1,16}$")
+LOOPBACK = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
+SUBMISSION_RULE = (
+    "每支队伍每天至少提交一条。source_type 为 text；raw_text 保留原话，"
+    "编辑部不改写。如需提交截图/手写稿，请先用 OCR 转成 raw_text 再粘贴。"
+)
+
+
+class DeskError(Exception):
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__(message)
+        self.field = field
+        self.message = message
+
+
+def now_iso() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def clean_inline(value, max_len: int, field: str, label: str, required: bool = False) -> str:
+    if value is None:
+        value = ""
+    if not isinstance(value, str):
+        raise DeskError(field, f"{label}格式不对，应为文字。")
+    value = " ".join(value.split())
+    if required and not value:
+        raise DeskError(field, f"请填写{label}。")
+    if len(value) > max_len:
+        raise DeskError(field, f"{label}最多 {max_len} 个字（当前 {len(value)} 字）。")
+    return value
+
+
+def team_key(name: str) -> str:
+    """队名匹配键：忽略大小写、全半角、空白、标点与表情差异。
+
+    展示与归档仍保留队伍第一次报名时的正式队名；只有「是否同一队」的判断用此键。
+    例如「报错 收容所！」「报错收容所」「报错，收容所」都会归到同一支队。
+    """
+    normalized = unicodedata.normalize("NFKC", str(name or ""))
+    return "".join(ch.casefold() for ch in normalized if ch.isalnum())
+
+
+def clean_team_name(value) -> str:
+    name = clean_inline(value, 30, "team_name", "队伍名", required=True)
+    if not team_key(name):
+        raise DeskError("team_name", "队名里至少要有文字、数字或字母，不能只有标点或表情。")
+    return name
+
+
+def clean_raw_text(value) -> str:
+    if not isinstance(value, str):
+        raise DeskError("raw_text", "请写下今天的队志。")
+    value = value.replace("\r\n", "\n").replace("\r", "\n")
+    # 保留换行与制表符，去掉其他不可见控制字符；不删改任何正文、数字、标点。
+    value = "".join(ch for ch in value if ch in "\n\t" or ord(ch) >= 32).strip()
+    if len(value) < 8:
+        raise DeskError("raw_text", "队志太短了：至少写 8 个字，让编辑部看见你们今天做了什么。")
+    if len(value) > 3000:
+        raise DeskError("raw_text", f"队志最多 3000 字（当前 {len(value)} 字）；可以先挑今天最重要的事写。")
+    if not any(ch.isalnum() for ch in value):
+        raise DeskError("raw_text", "队志里至少要有文字、数字或字母，不能只有标点或表情。")
+    return value
+
+
+class DeskStore:
+    def __init__(self, data_file: Path, event_name: str, event_date: str, day_label: str) -> None:
+        self.lock = threading.RLock()
+        self.data_file = data_file
+        self.data_file.parent.mkdir(parents=True, exist_ok=True)
+        if self.data_file.exists():
+            try:
+                self.data = json.loads(self.data_file.read_text(encoding="utf-8-sig"))
+                if not isinstance(self.data, dict) or not isinstance(self.data.get("teams"), list) or not isinstance(self.data.get("submissions"), list):
+                    raise ValueError("根结构应为包含 teams 与 submissions 的对象")
+            except Exception as exc:
+                raise RuntimeError(f"数据文件无法读取或已损坏：{self.data_file}（{exc}）") from exc
+            self._sync_counters()
+        else:
+            self.data = {
+                "schema": "logbook-desk/1.0",
+                "event": {"name": event_name, "date": event_date, "day_label": day_label},
+                "counters": {"team": 1, "submission": 1},
+                "teams": [],
+                "submissions": [],
+            }
+            self._persist()
+
+    def _max_num(self, items, key, prefix):
+        best = 0
+        for item in items:
+            val = item.get(key, "")
+            if isinstance(val, str) and val.startswith(prefix):
+                tail = val[len(prefix):]
+                if tail.isdigit():
+                    best = max(best, int(tail))
+        return best
+
+    def _sync_counters(self) -> None:
+        counters = self.data.setdefault("counters", {})
+        counters["team"] = max(int(counters.get("team", 1)), self._max_num(self.data["teams"], "team_id", "T") + 1)
+        counters["submission"] = max(int(counters.get("submission", 1)), self._max_num(self.data["submissions"], "submission_id", "S") + 1)
+
+    def _persist(self) -> None:
+        tmp = self.data_file.with_name(self.data_file.name + ".tmp")
+        payload = json.dumps(self.data, ensure_ascii=False, indent=2) + "\n"
+        tmp.write_text(payload, encoding="utf-8")
+        os.replace(tmp, self.data_file)
+
+    def _new_team(self, name: str, project: str) -> dict:
+        num = int(self.data["counters"]["team"])
+        existing_ids = {t.get("team_id") for t in self.data["teams"]}
+        while f"T{num:02d}" in existing_ids:
+            num += 1
+        team = {"team_id": f"T{num:02d}", "team_name": name, "project": project, "created_at": now_iso()}
+        self.data["teams"].append(team)
+        self.data["counters"]["team"] = num + 1
+        return team
+
+    def register_team(self, payload: dict) -> tuple[dict, bool]:
+        with self.lock:
+            name = clean_team_name(payload.get("team_name"))
+            project = clean_inline(payload.get("project", ""), 80, "project", "一句话项目")
+            key = team_key(name)
+            for team in self.data["teams"]:
+                if team_key(str(team.get("team_name", ""))) == key:
+                    if project and not team.get("project"):
+                        team["project"] = project
+                        self._persist()
+                        return copy.deepcopy(team), False
+                    return copy.deepcopy(team), False
+            team = self._new_team(name, project)
+            self._persist()
+            return copy.deepcopy(team), True
+
+    def add_submission(self, payload: dict) -> dict:
+        if not isinstance(payload, dict):
+            raise DeskError("form", "投稿内容格式不对。")
+        raw_text = clean_raw_text(payload.get("raw_text"))
+        project = clean_inline(payload.get("project", ""), 80, "project", "一句话项目")
+        with self.lock:
+            team = None
+            resolution = ""
+            team_id = payload.get("team_id")
+            if isinstance(team_id, str) and team_id.strip():
+                team_id = team_id.strip()
+                team = next((t for t in self.data["teams"] if t.get("team_id") == team_id), None)
+                if team is None:
+                    raise DeskError("team_id", "没有找到这支队伍，请直接输入你们的队名重新提交。")
+                resolution = "existing_by_id"
+                if project and project != team.get("project", ""):
+                    team["project"] = project
+            else:
+                name = clean_team_name(payload.get("team_name"))
+                key = team_key(name)
+                team = next((t for t in self.data["teams"] if team_key(str(t.get("team_name", ""))) == key), None)
+                if team is None:
+                    team = self._new_team(name, project)
+                    resolution = "created_new"
+                else:
+                    resolution = "existing_by_name"
+                    if project and project != team.get("project", ""):
+                        team["project"] = project
+            num = int(self.data["counters"]["submission"])
+            existing_sids = {s.get("submission_id") for s in self.data["submissions"]}
+            while f"S{num:02d}" in existing_sids:
+                num += 1
+            submission = {
+                "submission_id": f"S{num:02d}",
+                "team_id": team["team_id"],
+                "team_name": team["team_name"],
+                "project": team.get("project", ""),
+                "source_type": "text",
+                "received_at": now_iso(),
+                "raw_text": raw_text,
+            }
+            self.data["submissions"].append(submission)
+            self.data["counters"]["submission"] = num + 1
+            self._persist()
+            return {
+                "submission": copy.deepcopy(submission),
+                "team": copy.deepcopy(team),
+                "resolution": resolution,
+                "stats": self._stats(),
+            }
+
+    def _stats(self) -> dict:
+        submissions = self.data["submissions"]
+        counts = {}
+        latest = {}
+        for sub in submissions:
+            tid = sub.get("team_id")
+            counts[tid] = counts.get(tid, 0) + 1
+            latest[tid] = sub.get("received_at")
+        submitted_teams = sum(1 for t in self.data["teams"] if counts.get(t.get("team_id"), 0) > 0)
+        total_teams = len(self.data["teams"])
+        return {
+            "teams": total_teams,
+            "submitted_teams": submitted_teams,
+            "waiting_teams": total_teams - submitted_teams,
+            "submissions": len(submissions),
+        }
+
+    def public_state(self) -> dict:
+        with self.lock:
+            counts = {}
+            latest = {}
+            for sub in self.data["submissions"]:
+                tid = sub.get("team_id")
+                counts[tid] = counts.get(tid, 0) + 1
+                latest[tid] = sub.get("received_at")
+            teams = []
+            for team in self.data["teams"]:
+                tid = team.get("team_id")
+                teams.append({
+                    "team_id": tid,
+                    "team_name": team.get("team_name"),
+                    "project": team.get("project", ""),
+                    "submitted_today": counts.get(tid, 0) > 0,
+                    "submission_count": counts.get(tid, 0),
+                    "last_submission_at": latest.get(tid),
+                })
+            recent = []
+            for sub in list(reversed(self.data["submissions"]))[:8]:
+                recent.append({
+                    "submission_id": sub.get("submission_id"),
+                    "team_id": sub.get("team_id"),
+                    "team_name": sub.get("team_name"),
+                    "received_at": sub.get("received_at"),
+                    "length": len(sub.get("raw_text", "")),
+                })
+            return {"ok": True, "service": "logbook-desk", "event": copy.deepcopy(self.data["event"]), "stats": self._stats(), "teams": teams, "recent": recent}
+
+    def desk_snapshot(self) -> dict:
+        with self.lock:
+            snap = self.public_state()
+            snap["submissions"] = copy.deepcopy(list(reversed(self.data["submissions"])))
+            return snap
+
+    def export_payload(self) -> dict:
+        with self.lock:
+            return {
+                "event": copy.deepcopy(self.data["event"]),
+                "submission_rule": SUBMISSION_RULE,
+                "exported_at": now_iso(),
+                "submissions": copy.deepcopy(self.data["submissions"]),
+            }
+
+    def delete_submission(self, submission_id: str) -> dict:
+        """软撤回：从活动稿件移到 deleted_submissions 存档，不删除原文、不复用稿号。"""
+        with self.lock:
+            for index, sub in enumerate(self.data["submissions"]):
+                if sub.get("submission_id") == submission_id:
+                    removed = self.data["submissions"].pop(index)
+                    self.data.setdefault("deleted_submissions", []).append({
+                        "deleted_at": now_iso(),
+                        "submission": copy.deepcopy(removed),
+                    })
+                    self._persist()
+                    return {"submission_id": submission_id, "team_id": removed.get("team_id"), "team_name": removed.get("team_name"), "stats": self._stats()}
+            raise KeyError(submission_id)
+
+
+def get_lan_ip() -> str | None:
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.settimeout(0.2)
+            sock.connect(("10.255.255.255", 1))
+            ip = sock.getsockname()[0]
+        finally:
+            sock.close()
+        if ip and not ip.startswith("127."):
+            return ip
+    except OSError:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if ip and not ip.startswith("127."):
+            return ip
+    except OSError:
+        pass
+    return None
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "LogbookDesk/" + VERSION
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):  # 保持后台安静；启动信息与异常另行打印
+        return
+
+    def _send(self, status: int, body: bytes, content_type: str, extra: dict | None = None) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if extra:
+            for key, value in extra.items():
+                self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    def _json(self, status: int, obj, extra: dict | None = None) -> None:
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self._send(status, body, "application/json; charset=utf-8", extra)
+
+    def _html(self, status: int, text: str) -> None:
+        self._send(status, text.encode("utf-8"), "text/html; charset=utf-8")
+
+    def _is_local(self) -> bool:
+        return (self.client_address[0] or "") in LOOPBACK
+
+    def _forbid_remote(self) -> bool:
+        if not self._is_local():
+            self._json(403, {"ok": False, "error": "值班台与导出仅限本机访问。"})
+            return True
+        return False
+
+    def _read_site(self) -> bytes | None:
+        try:
+            return self.server.site_path.read_text(encoding="utf-8").encode("utf-8")
+        except OSError:
+            return None
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        try:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            query = parse_qs(parsed.query)
+            if path in ("/", "/index.html"):
+                html = self._read_site()
+                if html is None:
+                    self._html(200, "<!doctype html><meta charset='utf-8'><title>航海日志 · 等待出刊</title>"
+                                    "<body style='background:#071b2b;color:#f5edd9;font-family:sans-serif;padding:48px;line-height:1.9'>"
+                                    "<h1>样刊还没印出来</h1><p>请先让 Agent 根据投稿生成 archive 并运行 build_page.py，然后再刷新本页。</p>"
+                                    "<p>队伍可以先到 <a style='color:#7fe3e0' href='/submit'>投稿台</a> 交稿；主编可以打开本机的 "
+                                    "<a style='color:#7fe3e0' href='/desk'>收稿值班台</a>。</p></body>")
+                else:
+                    self._send(200, html, "text/html; charset=utf-8")
+                return
+            if path in ("/submit", "/submit/"):
+                try:
+                    data = (TEMPLATES / "submit.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>投稿页模板缺失。</p>")
+                    return
+                self._send(200, data, "text/html; charset=utf-8")
+                return
+            if path in ("/desk", "/desk/"):
+                if self._forbid_remote():
+                    return
+                try:
+                    data = (TEMPLATES / "desk.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>值班台模板缺失。</p>")
+                    return
+                self._send(200, data, "text/html; charset=utf-8")
+                return
+            if path in ("/show", "/show/"):
+                if self._forbid_remote():
+                    return
+                try:
+                    data = (TEMPLATES / "show.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>投屏模板缺失。</p>")
+                    return
+                self._send(200, data, "text/html; charset=utf-8")
+                return
+            if path == "/api/health":
+                self._json(200, {"ok": True, "service": "logbook-desk", "version": VERSION})
+                return
+            if path == "/api/state":
+                snap = self.server.store.public_state()
+                snap.update(self.server.net_info)
+                self._json(200, snap)
+                return
+            if path == "/api/desk":
+                if self._forbid_remote():
+                    return
+                snap = self.server.store.desk_snapshot()
+                snap.update(self.server.net_info)
+                self._json(200, snap)
+                return
+            if path == "/api/qr.png":
+                if self._forbid_remote():
+                    return
+                if segno is None:
+                    self._json(503, {"ok": False, "error": "二维码组件缺失（vendor/segno）。"})
+                    return
+                texts = query.get("text") or []
+                text = str(texts[0]).strip() if texts else ""
+                if not text or len(text) > 1024:
+                    self._json(400, {"ok": False, "error": "二维码内容需为 1–1024 个字符。"})
+                    return
+                try:
+                    scale = max(4, min(16, int((query.get("scale") or ["8"])[0])))
+                except ValueError:
+                    scale = 8
+                try:
+                    qr = segno.make(text, error="m", micro=False)
+                    buf = io.BytesIO()
+                    qr.save(buf, kind="png", scale=scale, border=2, dark="#0b2231", light="#fffaf0")
+                    extra = {}
+                    if query.get("download"):
+                        extra["Content-Disposition"] = 'attachment; filename="logbook-qr.png"'
+                    self._send(200, buf.getvalue(), "image/png", extra)
+                except Exception:
+                    traceback.print_exc()
+                    self._json(500, {"ok": False, "error": "生成二维码失败。"})
+                return
+            if path == "/api/export":
+                if self._forbid_remote():
+                    return
+                payload = self.server.store.export_payload()
+                body = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+                extra = {}
+                if query.get("download"):
+                    filename = f"submissions-{self.server.day}.json"
+                    extra["Content-Disposition"] = f'attachment; filename="{filename}"'
+                self._send(200, body, "application/json; charset=utf-8", extra)
+                return
+            if path == "/favicon.ico":
+                self._send(204, b"", "image/x-icon")
+                return
+            self._json(404, {"ok": False, "error": "没有这个页面或接口。"})
+        except Exception:
+            traceback.print_exc()
+            self._json(500, {"ok": False, "error": "收稿台内部错误，请查看终端日志。"})
+
+    def do_POST(self):
+        try:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            lengths = self.headers.get("Content-Length")
+            try:
+                length = int(lengths or "0")
+            except ValueError:
+                self._json(400, {"ok": False, "error": "请求长度不合法。"})
+                return
+            if length < 0 or length > MAX_BODY:
+                self._json(413, {"ok": False, "error": "投稿内容过长（上限 64KB）。"})
+                return
+            raw_body = self.rfile.read(length) if length else b"{}"
+            try:
+                payload = json.loads(raw_body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._json(400, {"ok": False, "error": "请求不是合法的 UTF-8 JSON。"})
+                return
+            if path == "/api/submit":
+                result = self.server.store.add_submission(payload)
+                self._json(201, {"ok": True, **result})
+                return
+            if path == "/api/teams":
+                if self._forbid_remote():
+                    return
+                team, created = self.server.store.register_team(payload)
+                self._json(201 if created else 200, {"ok": True, "team": team, "created": created})
+                return
+            self._json(404, {"ok": False, "error": "没有这个接口。"})
+        except DeskError as exc:
+            self._json(400, {"ok": False, "field": exc.field, "error": exc.message})
+        except Exception:
+            traceback.print_exc()
+            self._json(500, {"ok": False, "error": "收稿台内部错误，请查看终端日志。"})
+
+    def do_DELETE(self):
+        try:
+            parsed = urlparse(self.path)
+            path = parsed.path
+            if not path.startswith("/api/submissions/"):
+                self._json(404, {"ok": False, "error": "没有这个接口。"})
+                return
+            if self._forbid_remote():
+                return
+            sid = unquote(path[len("/api/submissions/"):]).strip()
+            if not re.match(r"^[A-Za-z0-9_-]{1,32}$", sid):
+                self._json(400, {"ok": False, "error": "稿号格式不对。"})
+                return
+            try:
+                result = self.server.store.delete_submission(sid)
+            except KeyError:
+                self._json(404, {"ok": False, "error": f"没有找到稿件 {sid}，可能已经被撤回了。"})
+                return
+            self._json(200, {"ok": True, **result})
+        except Exception:
+            traceback.print_exc()
+            self._json(500, {"ok": False, "error": "收稿台内部错误，请查看终端日志。"})
+
+
+def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    parser = argparse.ArgumentParser(description="航海日志 · 收稿台（手机投稿 + 本机值班台）")
+    parser.add_argument("--data-dir", type=Path, default=Path("work") / "desk", help="收稿数据目录（默认 ./work/desk）")
+    parser.add_argument("--day", default="01", help="稿件日编号，如 01；数据存为 day-01.json")
+    parser.add_argument("--event", default="航海日志 · 现场活动", help="活动名，写进导出文件的 event.name")
+    parser.add_argument("--date", default=datetime.now().astimezone().strftime("%Y-%m-%d"), help="活动当日 YYYY-MM-DD")
+    parser.add_argument("--day-label", default=None, help="如 DAY 01 · OPEN；省略则用 DAY <day>")
+    parser.add_argument("--site", type=Path, default=Path("work") / "site" / "index.html", help="已构建的样刊 H5 路径")
+    parser.add_argument("--host", default="127.0.0.1", help="监听地址；要让同一 WiFi 的手机投稿用 0.0.0.0")
+    parser.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
+    args = parser.parse_args()
+
+    if not DAY_RE.match(args.day):
+        print("[参数错误] --day 只能由 1–16 位字母、数字、下划线或连字符组成。")
+        return 2
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", args.date):
+        print("[参数错误] --date 应为 YYYY-MM-DD。")
+        return 2
+    day_label = args.day_label or ("DAY " + args.day)
+    data_file = args.data_dir / f"day-{args.day}.json"
+    try:
+        store = DeskStore(data_file, args.event, args.date, day_label)
+    except RuntimeError as exc:
+        print(f"[无法启动] {exc}")
+        return 2
+
+    lan_enabled = args.host not in ("127.0.0.1", "localhost", "::1")
+    lan_ip = get_lan_ip()
+    share_host = lan_ip if (lan_enabled and lan_ip) else "127.0.0.1"
+    net_info = {
+        "lan_enabled": lan_enabled,
+        "lan_url": f"http://{share_host}:{args.port}" if lan_enabled and lan_ip else None,
+        "share_url": f"http://{share_host}:{args.port}/submit",
+        "desk_url": f"http://127.0.0.1:{args.port}/desk",
+    }
+
+    try:
+        httpd = ThreadingHTTPServer((args.host, args.port), Handler)
+    except OSError as exc:
+        print(f"[无法启动] 端口 {args.host}:{args.port} 不可用：{exc}")
+        return 2
+    httpd.daemon_threads = True
+    httpd.store = store
+    httpd.site_path = args.site.resolve()
+    httpd.day = args.day
+    httpd.net_info = net_info
+    actual_port = httpd.server_address[1]
+    net_info["port"] = actual_port
+    net_info["desk_url"] = f"http://127.0.0.1:{actual_port}/desk"
+    if net_info.get("lan_url"):
+        net_info["lan_url"] = f"http://{lan_ip}:{actual_port}"
+        net_info["share_url"] = f"http://{lan_ip}:{actual_port}/submit"
+    net_info["share_url"] = net_info["share_url"].replace(f":{args.port}", f":{actual_port}")
+    event = store.data["event"]
+    print("=" * 62)
+    print("航海日志 · 收稿台已启动")
+    print(f"  场次：{event.get('name')}｜{event.get('day_label')}｜{event.get('date')}")
+    print(f"  数据：{data_file.resolve()}")
+    print(f"  样刊：{'http://127.0.0.1:' + str(actual_port) + '/' if args.site else '未指定'}（当前文件{'已就绪' if args.site.is_file() else '尚未构建'}）")
+    print(f"  本机投稿页：http://127.0.0.1:{actual_port}/submit")
+    if lan_enabled and lan_ip:
+        print(f"  手机投稿（同一 WiFi）：http://{lan_ip}:{actual_port}/submit")
+        print(f"  导出给 Agent：http://127.0.0.1:{actual_port}/api/export")
+    else:
+        print("  ⚠ 当前只监听本机：手机无法直接投稿。要现场收稿请加 --host 0.0.0.0")
+    print(f"  值班台（仅本机）：http://127.0.0.1:{actual_port}/desk")
+    print("  按 Ctrl+C 停止")
+    print("=" * 62, flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\n收稿台已停止。", flush=True)
+    finally:
+        httpd.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#061520">
+<title>扫码投稿 · 航海日志投屏</title>
+<style>
+:root{--gold:#f2c879;--gold2:#ffe6a8;--cyan:#7fe3e0;--mint:#7ed9a3;--coral:#ff9f8a;--ivory:#f7edd4;
+--sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+--serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STZhongsong","SimSun",serif;
+--mono:"SFMono-Regular","Cascadia Mono","Consolas","Menlo",monospace;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#f5edd9;font-family:var(--sans);overflow-x:hidden;
+background:
+ radial-gradient(ellipse 90% 58% at 50% -10%,#1b6b80 0%,rgba(23,100,122,.36) 38%,transparent 72%),
+ radial-gradient(ellipse 42% 48% at 94% 32%,rgba(127,227,224,.13),transparent 70%),
+ radial-gradient(ellipse 48% 50% at 3% 62%,rgba(242,200,121,.085),transparent 70%),
+ radial-gradient(ellipse 100% 48% at 50% 110%,#0c3348 0%,transparent 70%),
+ linear-gradient(180deg,#061927 0%,#071b2b 46%,#04121d 100%);background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.62;background-image:radial-gradient(1.2px 1.2px at 20% 30%,rgba(255,255,255,.55) 50%,transparent 51%),radial-gradient(1px 1px at 70% 18%,rgba(255,255,255,.4) 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 64%,rgba(255,255,255,.34) 50%,transparent 51%),radial-gradient(1px 1px at 32% 80%,rgba(255,255,255,.3) 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 46%,rgba(255,255,255,.28) 50%,transparent 51%);background-size:280px 280px;}
+body::after{content:"";position:fixed;left:-10%;right:-10%;bottom:-16vh;height:42vh;pointer-events:none;opacity:.5;border-radius:50%;background:radial-gradient(ellipse at 50% 0%,rgba(127,227,224,.16),transparent 66%);filter:blur(8px);animation:swell 9s ease-in-out infinite alternate}
+@keyframes swell{from{transform:translateY(10px) scaleX(.98)}to{transform:translateY(-12px) scaleX(1.03)}}
+::selection{background:rgba(127,227,224,.3)}
+.stage{position:relative;z-index:1;max-width:1920px;min-height:100vh;margin:0 auto;padding:clamp(20px,3.2vh,38px) clamp(24px,4.2vw,76px) clamp(18px,2.6vh,30px);display:flex;flex-direction:column;gap:clamp(12px,2vh,24px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(242,200,121,.18);padding-bottom:clamp(10px,1.7vh,16px)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:clamp(11px,1vw,14px);font-weight:700;letter-spacing:.22em;color:var(--gold2);white-space:nowrap}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.eventline{font-size:clamp(12px,1.05vw,16px);letter-spacing:.08em;color:#c7d8d3;font-weight:600;text-align:center;white-space:nowrap}
+.eventline i{font-style:normal;color:var(--gold);font-size:8px;margin:0 10px;vertical-align:2px;opacity:.85}
+.top-right{display:flex;align-items:center;gap:12px}
+.clock{font-family:var(--mono);font-size:clamp(11px,1vw,15px);color:#95b2b4;letter-spacing:.08em;white-space:nowrap}
+.fs-btn{appearance:none;cursor:pointer;border:1px solid rgba(127,227,224,.27);background:rgba(127,227,224,.06);color:#a9efeb;border-radius:999px;padding:7px 14px;font:inherit;font-size:clamp(10px,.9vw,13px);font-weight:700;letter-spacing:.06em;white-space:nowrap;transition:background .2s,transform .2s}
+.fs-btn:hover{background:rgba(127,227,224,.14);transform:translateY(-1px)}
+.fs-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.82fr);align-items:center;gap:clamp(24px,4vw,72px);padding:clamp(6px,1vh,18px) 0}
+.eyebrow{margin:0;font-family:var(--mono);font-size:clamp(10px,.95vw,14px);font-weight:700;letter-spacing:.32em;color:var(--gold)}
+h1{margin:clamp(9px,1.5vh,18px) 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(60px,8vw,148px);line-height:1.06;letter-spacing:.08em;color:#fdf4db;text-shadow:0 14px 40px rgba(0,0,0,.4);}
+h1 .accent{display:block;background:linear-gradient(180deg,#fff6df 0%,#f6d99a 52%,#dfa957 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:.04em}
+.tagline{display:block;margin-top:clamp(9px,1.8vh,20px);font-size:clamp(18px,2.15vw,38px);line-height:1.55;letter-spacing:.06em;font-weight:700;color:#f6e9cb;text-shadow:none;-webkit-text-fill-color:currentColor}
+.lead{margin:clamp(10px,1.8vh,20px) 0 0;max-width:700px;font-size:clamp(13px,1.18vw,19px);line-height:1.9;color:#b4ccca;letter-spacing:.03em}
+.url-pill{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:clamp(12px,2vh,22px);padding:8px 13px 8px 15px;border-radius:999px;border:1px solid rgba(242,200,121,.27);background:rgba(242,200,121,.065);max-width:100%}
+.url-pill span{font-size:clamp(10px,.9vw,13px);color:#d8c69e;letter-spacing:.06em;white-space:nowrap}
+.url-pill code{font-family:var(--mono);font-size:clamp(12px,1.15vw,19px);font-weight:700;color:#fff1cf;letter-spacing:.02em;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,15px);margin-top:clamp(18px,3vh,36px)}
+.stat{position:relative;overflow:hidden;border-radius:clamp(12px,1.2vw,19px);padding:clamp(11px,1.6vh,18px) clamp(11px,1.2vw,18px);border:1px solid rgba(255,255,255,.095);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 18px 34px -27px rgba(0,0,0,.82)}
+.stat .lab{display:flex;align-items:center;gap:7px;font-size:clamp(10px,.9vw,14px);font-weight:700;letter-spacing:.1em;color:#a3bfc0;white-space:nowrap}
+.stat .lab i{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.stat .num{margin-top:3px;font-family:var(--serif);font-weight:900;font-size:clamp(42px,4.5vw,82px);line-height:1.12;color:#fdf3db;font-variant-numeric:tabular-nums;transition:transform .22s ease,color .22s ease}
+.stat .num small{font-family:var(--sans);font-size:clamp(10px,.95vw,15px);font-weight:600;color:#90acac;margin-left:4px;letter-spacing:.04em}
+.stat.bump .num{color:#ffe3a3;transform:scale(1.07)}
+.stat.a{background:radial-gradient(circle at 100% 120%,rgba(127,227,224,.17),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025))}
+.stat.b{background:radial-gradient(circle at 100% 120%,rgba(126,217,163,.18),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025))}
+.stat.c{background:radial-gradient(circle at 100% 120%,rgba(255,159,138,.17),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025))}
+.stat.d{background:radial-gradient(circle at 100% 120%,rgba(242,200,121,.18),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025))}
+.stat.c .num{color:#ffd6c8}
+.coverage{display:flex;align-items:center;gap:12px;margin-top:clamp(9px,1.5vh,15px);font-size:clamp(10px,.9vw,13px);color:#a2bab9;letter-spacing:.04em}
+.coverage .bar{flex:1;height:clamp(4px,.5vh,7px);border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.coverage .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7fe3e0,#f2c879);transition:width .5s ease}
+.coverage b{min-width:46px;text-align:right;font-family:var(--mono);font-size:clamp(11px,1vw,15px);color:#ffe2a1}
+.right{display:flex;justify-content:center}
+.qr-card{position:relative;width:clamp(300px,31vw,510px);max-width:100%;text-align:center;padding:clamp(15px,2vh,22px) clamp(15px,1.7vw,24px) clamp(14px,1.8vh,20px);border-radius:clamp(22px,2.2vw,36px);border:1px solid rgba(242,200,121,.52);
+background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.86),transparent 44%),linear-gradient(155deg,#fef7e9 0%,#f4e8cd 58%,#eddab7 100%);color:#142b38;box-shadow:0 40px 90px -30px rgba(0,0,0,.85),0 0 70px -12px rgba(242,200,121,.36),0 1px 0 rgba(255,255,255,.8) inset}
+.qr-head{font-family:var(--serif);font-weight:900;font-size:clamp(21px,2.1vw,34px);letter-spacing:.1em;color:#132b38}
+.qr-head small{display:block;font-family:var(--sans);font-size:clamp(9px,.8vw,12px);font-weight:700;color:#9a783e;letter-spacing:.24em;margin-bottom:4px}
+.qr-box{margin:clamp(10px,1.5vh,16px) auto 0;padding:clamp(8px,.85vw,14px);border-radius:clamp(13px,1.3vw,20px);background:#fffaf0;box-shadow:0 10px 24px -16px rgba(20,35,46,.6),0 0 0 1px rgba(20,35,46,.12)}
+.qr-box img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:4px}
+.qr-caption{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:clamp(10px,1.4vh,15px);font-size:clamp(11px,1vw,15px);font-weight:700;color:#435c5e;letter-spacing:.04em}
+.qr-caption .dot{width:7px;height:7px;border-radius:50%;background:#22a679;box-shadow:0 0 8px rgba(34,166,121,.7);animation:pulse 1.8s infinite}
+.qr-caption b{font-family:var(--mono);color:#17333f}
+.qr-off{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;padding:24px 8px;color:#7e4a25;font-size:15px;line-height:1.9;font-weight:600}
+.qr-off b{display:block;font-family:var(--serif);font-size:26px;color:#4d3320;margin-bottom:6px}
+.bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 22px;border-top:1px solid rgba(242,200,121,.16);padding-top:clamp(10px,1.6vh,16px);min-height:46px}
+.ticker{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.live-label{flex:none;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:clamp(9px,.85vw,12px);font-weight:700;letter-spacing:.18em;color:#08212f;background:linear-gradient(135deg,#9bf0ea,#5cc9c6);padding:5px 10px;border-radius:5px;white-space:nowrap}
+.latest{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;min-width:0;color:#d6e3dd;font-size:clamp(11px,1vw,15px);letter-spacing:.02em}
+.latest-item{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis}
+.latest-item b{font-family:var(--mono);font-size:.82em;color:#ffe2a1;letter-spacing:.04em}
+.latest-item span{overflow:hidden;text-overflow:ellipsis}
+.latest-item.fresh{border-color:rgba(242,200,121,.55);background:rgba(242,200,121,.12);animation:fresh 1.1s ease-out 3}
+@keyframes fresh{0%{box-shadow:0 0 0 0 rgba(242,200,121,.5)}100%{box-shadow:0 0 0 16px rgba(242,200,121,0)}}
+.latest-empty{color:#7f9a9d;font-size:clamp(11px,1vw,15px)}
+.waiting{flex:none;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:clamp(11px,.95vw,14px);color:#c0d1c8;letter-spacing:.03em;max-width:100%}
+.waiting .warn-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.waiting .done-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.waiting b{color:#ffe4a6;font-weight:700}
+.error-banner{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:rgba(70,25,17,.94);border:1px solid rgba(255,159,138,.6);color:#ffd6cc;border-radius:999px;padding:10px 20px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ .hero{grid-template-columns:1fr;text-align:center;gap:20px}
+ .eyebrow,.lead{margin-left:auto;margin-right:auto}
+ .url-pill{justify-content:center}
+ .right{order:-1}
+ .qr-card{width:min(380px,78vw)}
+ h1{font-size:clamp(54px,12vw,100px)}
+ .tagline{font-size:clamp(18px,3vw,26px)}
+ .bottom{justify-content:center}
+ .ticker{justify-content:center;flex-wrap:wrap}
+}
+@media(max-width:620px){
+ .stage{padding:14px 14px 18px}
+ .top{flex-wrap:wrap;justify-content:center;gap:8px}
+ .eventline{order:3;flex-basis:100%;font-size:11px;white-space:normal}
+ .qr-card{width:min(290px,82vw);padding:13px 13px 12px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .stat .num{font-size:38px}
+ h1{font-size:52px}
+ .lead{font-size:12.5px}
+ .url-pill{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <header class="top">
+    <div class="brand"><span class="dot"></span>航海日志 · LOGBOOK LIVE</div>
+    <div class="eventline" id="eventLine">正在读取今日场次…</div>
+    <div class="top-right">
+      <span class="clock" id="clock">--:--:--</span>
+      <button class="fs-btn" id="fsBtn" type="button">⛶ 全屏投影</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="left">
+      <p class="eyebrow">SCAN · WRITE · BE SEEN</p>
+      <h1><span class="accent">扫码投稿</span><span class="tagline">把今天的熬夜，<br>写成明晚的传说。</span></h1>
+      <p class="lead" id="lead">拿出手机扫右边二维码，写下你们今天真实做了什么。<br>编辑部会把它写进今晚的海洋角色卡——还会逐字保留你的原话。</p>
+      <div class="url-pill" id="urlPill"><span>或在手机浏览器打开</span><code id="shareUrl">…</code></div>
+      <div class="stats" aria-label="实时收稿统计">
+        <div class="stat a" id="statCardTeams"><div class="lab"><i style="background:#7fe3e0;box-shadow:0 0 8px #7fe3e0"></i>已报名队伍</div><div class="num"><span id="statTeams">0</span><small>支</small></div></div>
+        <div class="stat b" id="statCardDone"><div class="lab"><i style="background:#7ed9a3;box-shadow:0 0 8px #7ed9a3"></i>今日已交稿</div><div class="num"><span id="statDone">0</span><small>支</small></div></div>
+        <div class="stat c" id="statCardWait"><div class="lab"><i style="background:#ff9f8a;box-shadow:0 0 8px #ff9f8a"></i>还在憋大招</div><div class="num"><span id="statWait">0</span><small>支</small></div></div>
+        <div class="stat d" id="statCardSubs"><div class="lab"><i style="background:#f2c879;box-shadow:0 0 8px #f2c879"></i>收到稿件</div><div class="num"><span id="statSubs">0</span><small>份</small></div></div>
+      </div>
+      <div class="coverage"><span>今日交稿覆盖率</span><div class="bar"><i id="coverBar"></i></div><b id="coverText">0%</b></div>
+    </div>
+
+    <div class="right">
+      <div class="qr-card">
+        <div class="qr-head"><small>SCAN TO SUBMIT · 同一 WiFi</small>手机扫码 · 直接投稿</div>
+        <div id="qrWrap"><div class="qr-box"><img id="qrImg" alt="手机扫码投稿二维码" width="480" height="480"></div></div>
+        <div class="qr-off" id="qrOff" hidden><b>手机入口未开启</b>请用 <code>--host 0.0.0.0</code> 启动收稿台，<br>让手机与这台电脑连同一个 WiFi。</div>
+        <div class="qr-caption" id="qrCaption"><span class="dot"></span>已收 <b id="qrCount">0</b> 稿 · 随时可以再补一条</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    <div class="ticker"><span class="live-label">● 最新来稿</span><div class="latest" id="latest"><span class="latest-empty">等第一声钟响…</span></div></div>
+    <div class="waiting" id="waiting"></div>
+  </footer>
+  <div class="error-banner" id="errorBanner" hidden>收稿台暂时连不上，正在重试… 请确认服务仍在运行。</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { data: null, lastSig: '', seen: {}, firstLoad: true, timer: null };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtClock(d) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  function fmtHM(iso) { var d = new Date(iso); if (isNaN(d.getTime())) return ''; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function setNum(id, value) {
+    var el = $(id); var next = String(value == null ? 0 : value);
+    if (el.textContent !== next) { el.textContent = next; var card = el.closest('.stat'); if (card) { card.classList.add('bump'); window.setTimeout(function () { card.classList.remove('bump'); }, 320); } }
+  }
+  function render(d) {
+    state.data = d; var st = d.stats || {}; var e = d.event || {};
+    var line = $('eventLine'); line.innerHTML = '';
+    [e.name, e.day_label, e.date].filter(Boolean).forEach(function (txt, i) { if (i) { var it = document.createElement('i'); it.textContent = '◆'; line.appendChild(it); } var s = document.createElement('span'); s.textContent = txt; line.appendChild(s); });
+    setNum('statTeams', st.teams); setNum('statDone', st.submitted_teams); setNum('statWait', st.waiting_teams); setNum('statSubs', st.submissions);
+    var pct = st.teams ? Math.round(st.submitted_teams / st.teams * 100) : 0;
+    $('coverBar').style.width = pct + '%'; $('coverText').textContent = pct + '%';
+    $('qrCount').textContent = st.submissions == null ? 0 : st.submissions;
+
+    var qrOn = !!d.lan_enabled && !!d.share_url;
+    $('qrWrap').hidden = !qrOn; $('qrOff').hidden = qrOn; $('qrCaption').hidden = !qrOn; $('urlPill').hidden = !qrOn;
+    if (qrOn) {
+      $('shareUrl').textContent = d.share_url;
+      var src = '/api/qr.png?text=' + encodeURIComponent(d.share_url) + '&scale=12';
+      if ($('qrImg').getAttribute('src') !== src) $('qrImg').src = src;
+    }
+
+    var waiting = (d.teams || []).filter(function (t) { return !t.submitted_today; });
+    var waitBox = $('waiting');
+    if (!d.stats.teams) { waitBox.innerHTML = '<span class="warn-dot"></span><span>还没有队伍报名——第一支来稿的队伍会自动入册</span>'; }
+    else if (!waiting.length) { waitBox.innerHTML = '<span class="done-dot"></span><span><b>全员到齐！</b> 仍可继续补充投稿</span>'; }
+    else { waitBox.innerHTML = '<span class="warn-dot"></span><span>还在憋大招：<b>' + esc(waiting.map(function (t) { return t.team_name; }).join('、')) + '</b></span>'; }
+
+    var recent = (d.recent || []).slice(0, 4);
+    var latest = $('latest');
+    if (!recent.length) { latest.innerHTML = '<span class="latest-empty">等第一声钟响…</span>'; }
+    else {
+      latest.innerHTML = recent.map(function (s) {
+        var fresh = !state.firstLoad && !state.seen[s.submission_id];
+        if (!state.firstLoad) state.seen[s.submission_id] = true;
+        return '<span class="latest-item' + (fresh ? ' fresh' : '') + '" title="' + esc(s.submission_id + ' · ' + s.team_name + ' · ' + (s.received_at || '')) + '"><b>' + esc(s.submission_id) + '</b><span>' + esc(s.team_id) + ' · ' + esc(s.team_name) + '</span></span>';
+      }).join('');
+      if (state.firstLoad) recent.forEach(function (s) { state.seen[s.submission_id] = true; });
+    }
+    state.firstLoad = false;
+    $('errorBanner').hidden = true;
+  }
+  function load() {
+    fetch('/api/state', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); }).then(function (d) {
+      if (!d || d.service !== 'logbook-desk') throw new Error('bad');
+      render(d);
+    }).catch(function () { $('errorBanner').hidden = false; });
+  }
+  function tickClock() { $('clock').textContent = fmtClock(new Date()); }
+  $('fsBtn').addEventListener('click', function () {
+    try {
+      if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); }
+      else { document.exitFullscreen(); }
+    } catch (e) {}
+  });
+  document.addEventListener('fullscreenchange', function () { $('fsBtn').textContent = document.fullscreenElement ? '⤢ 退出全屏' : '⛶ 全屏投影'; });
+  tickClock(); setInterval(tickClock, 1000);
+  load(); state.timer = setInterval(load, 2000);
+})();
+</script>
+</body>
+</html>

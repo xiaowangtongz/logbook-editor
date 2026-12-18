@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hackflows.local/schemas/logbook-archive-1.0.json",
+  "title": "航海日志 · 群像连载样刊",
+  "description": "Agent 写完一期图鉴后产出的唯一结构化文件。scripts/validate_archive.py 会对结构、引文出处、人设连续性做可执行校验。",
+  "type": "object",
+  "required": ["schema_version", "meta", "cast"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "meta": {
+      "type": "object",
+      "required": ["publication", "strapline", "issue_no", "issue_label", "date", "day_label", "theme", "editor_note"],
+      "properties": {
+        "publication": { "type": "string", "minLength": 1, "maxLength": 20, "description": "刊名，默认「航海日志」" },
+        "strapline": { "type": "string", "minLength": 1, "maxLength": 48, "description": "活动名 · 副标题，例如 HACKFLOWS S1 · 48H 群像连载" },
+        "issue_no": { "type": "integer", "minimum": 1, "description": "期号；第 N 天通常为第 N 期" },
+        "issue_label": { "type": "string", "minLength": 1, "maxLength": 12, "description": "如 创刊号、第 2 期、终刊号" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "day_label": { "type": "string", "minLength": 1, "maxLength": 24, "description": "如 DAY 01 · OPEN" },
+        "theme": { "type": "string", "minLength": 2, "maxLength": 20, "description": "本期主题，由当日真实投稿中提炼" },
+        "editor_note": { "type": "string", "minLength": 10, "maxLength": 220, "description": "主编手记，概括当日群像；不得编造事实" },
+        "next_teaser": { "type": "string", "maxLength": 100, "description": "下期总悬念，编辑部脑补" },
+        "disclaimer": { "type": "string", "maxLength": 300, "description": "可选：覆盖页面默认的版权与脑补声明" }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 80,
+      "description": "每支投稿队伍对应一张角色卡；同一队伍必须沿用上期的 role_key。",
+      "items": {
+        "type": "object",
+        "required": ["team_id", "team_name", "call_sign", "role_key", "motto", "persona_tags", "stats", "highlights", "story", "badge", "tomorrow"],
+        "properties": {
+          "team_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,24}$", "description": "必须与投稿里的 team_id 一致" },
+          "team_name": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "call_sign": { "type": "string", "minLength": 2, "maxLength": 16, "description": "本期角色呼号，如「夜班提灯」；可随连载成长但建议稳定" },
+          "role_key": { "type": "string", "enum": ["blue_whale", "orca", "dolphin", "shark", "otter", "octopus", "squid", "lanternfish", "pufferfish", "tropical_fish", "hermit_crab", "sea_turtle"], "description": "海洋化身，必须取自 assets/rolebook.json" },
+          "role_title": { "type": "string", "minLength": 2, "maxLength": 16, "description": "可选的专属称号，如「旧纸堆打捞员」；不填则用化身谱默认称号" },
+          "role_change_reason": { "type": "string", "minLength": 4, "maxLength": 80, "description": "只有续刊时 role_key 相对上期发生变化才必须填写" },
+          "motto": { "type": "string", "minLength": 4, "maxLength": 48, "description": "角色台词／信条，应是创意表达而非引号里的伪造事实" },
+          "persona_tags": { "type": "array", "minItems": 2, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 2, "maxLength": 10 } },
+          "stats": {
+            "type": "object",
+            "description": "六维趣味航行雷达，整数 0-100；是角色化趣味设定，不是真实能力测评。",
+            "required": ["stamina", "speed", "imagination", "steadiness", "showmanship", "camaraderie"],
+            "additionalProperties": false,
+            "properties": {
+              "stamina": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "speed": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "imagination": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "steadiness": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "showmanship": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "camaraderie": { "type": "integer", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "highlights": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["title", "quote", "source_id"],
+              "properties": {
+                "title": { "type": "string", "minLength": 2, "maxLength": 28, "description": "编辑部给这条高光起的标题" },
+                "quote": { "type": "string", "minLength": 4, "maxLength": 160, "description": "必须是对应投稿 raw_text 的逐字原文片段（忽略空白差异），校验器会机械核验" },
+                "source_id": { "type": "string", "minLength": 1, "maxLength": 32, "description": "对应投稿的 submission_id" },
+                "comment": { "type": "string", "maxLength": 70, "description": "编辑部的一句话旁批，允许幽默但不夸大事实" }
+              }
+            }
+          },
+          "story": {
+            "type": "object",
+            "required": ["chapter_title", "text"],
+            "properties": {
+              "chapter_title": { "type": "string", "minLength": 2, "maxLength": 30, "description": "如「第一章 · 灯从旧纸堆里亮起来」" },
+              "text": { "type": "string", "minLength": 80, "maxLength": 350, "description": "当日剧情，建议 150-250 字。可浪漫化、拟人化、加入虚构氛围与心理活动，但涉及谁做了什么、结果与数字必须来自投稿原文。" }
+            }
+          },
+          "badge": {
+            "type": "object",
+            "required": ["name", "reason"],
+            "properties": {
+              "name": { "type": "string", "minLength": 2, "maxLength": 16, "description": "今日勋章名，如「夜灯勋章」" },
+              "reason": { "type": "string", "minLength": 4, "maxLength": 80, "description": "授勋理由，须能对应本期投稿中的表现" }
+            }
+          },
+          "tomorrow": { "type": "string", "minLength": 4, "maxLength": 100, "description": "明日悬念／flag：必须写成预告或编辑部脑补，不能把未发生的事写成既成事实。" }
+        }
+      }
+    },
+    "interludes": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "编辑部小剧场：跨队同人的浪漫化脑补。页面会显著标注为虚构演绎；不得写进 highlights，不得冒充事实。",
+      "items": {
+        "type": "object",
+        "required": ["title", "text", "featuring"],
+        "properties": {
+          "title": { "type": "string", "minLength": 2, "maxLength": 30 },
+          "text": { "type": "string", "minLength": 20, "maxLength": 300 },
+          "featuring": { "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}
