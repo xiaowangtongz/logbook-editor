@@ -13,7 +13,7 @@
 2. **看**：本机值班台实时看报名/已交/待交、催稿名单、稿件流水，支持搜索、最新主线筛选、软撤回与导出；投屏页给全场巨大二维码与实时数字。
 3. **编**：AStudio Agent 读取当日真实投稿，用 Spark-X2.6 为每队写海洋化身、属性雷达、今日高光、章节剧情、勋章和明日悬念——零生图，视觉由程序化 SVG 纹章与排版模板承担。
 4. **验**：本地校验器机械比对每条高光引文是否逐字来自本队投稿，错误即拦；续刊强制沿用上期角色，外置 `digest` 摘要管理记忆。
-5. **发**：产出单文件 H5（图鉴墙 + 大屏巡游 + 手机阅读 + 内嵌投稿），经 Artifact 发布；下一轮投稿继续进来，形成「投稿→出刊→被看见→再投稿」循环。
+5. **发**：产出单文件 H5（图鉴墙 + 大屏巡游 + 手机阅读 + 内嵌投稿），经 AStudio 内置「网站发布」托管上线；下一轮投稿继续进来，形成「投稿→出刊→被看见→再投稿」循环。
 
 ## 真实运行证据（可现场复现）
 - 已有一个真实运行中的 v1.4 收稿台：今天本机投稿页收到真实试投 **T08「如我所书解集」/ S07**；当前 8 支报名、7 支已交、1 支待交、7 份稿件。
@@ -24,7 +24,8 @@
 - Skill：`logbook-editor.zip`，含 `SKILL.md`、化身谱、写作边界、Schema、校验/摘要/构建脚本与模板。
 - 原生安装：通过内置「技能创建器」原样安装到 AStudio 技能目录，24 个文件哈希逐一核对一致、格式校验通过；新任务斜杠技能列表已识别 `logbook-editor`。
 - 原生执行实录：在 AStudio「新建任务」选中 **Spark-X2.6 High / 完全访问**，调用 `logbook-editor`，由它读取真实导出与上期样刊、原生编写 `make_archive02.py` 生成 `archive-02.json`、执行 `validate_archive.py` 和 `build_page.py`、回读验证产物。界面实拍见 `submission/evidence/astudio-01…07*.webp`；本地产物、脚本与官方 validator 完整输出见 `submission/native-run/`。
-- Artifact：新一期 H5 已复制到分配的 `submission/artifact-public/index.html` 并调用发布工具，返回 `state=ready, awaiting-commit`；公网 URL 尚待平台最终提交后确认，**不把未验证链接当作已上线**。
+- 公网部署：AStudio 内置「网站发布」完成单文件 hosting 校验，创建托管项目 `proj_01a28841d0601f98d753`，以 document 方式部署 `submission/artifact-public/index.html`。**公开访问：[航海日志 · 第二期](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html)**。AStudio 内置浏览器与独立 `urllib` 请求均确认 **HTTP 200、text/html、含「如我所书解集」「初航鲸」及 S07 原话**；实拍见 `submission/evidence/astudio-10-published-url.webp`。
+- 另：Artifact 发布接口曾返回 `state=ready`，但不提供最终 commit 状态与公网 URL；实际对外的已验证交付是上述网站托管地址，不夸大 Artifact commit 状态。
 - 拆解：Skills 固化编辑流程；OCR/Artifact 等 MCP 可接截图来稿与发布；状态外置 JSON，不依赖未验证的超长上下文。
 
 ## 谁用、为什么有用

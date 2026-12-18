@@ -3,6 +3,8 @@
 > 给每支熬夜的队伍，写一张会被转发的角色卡。现在它不止会「出刊」——还会现场收稿。
 
 > **HackFlows S1 参赛提交包**：读官方《选手赛题与攻略精选版》后的对齐结论、一页案例卡、无剪辑录屏脚本、AStudio 原生实跑手册在 [`submission/`](submission/)。**主线：Agent 赛道 · 开放选题；立刻在 AStudio 原生实跑并保留轨迹，12/19 18:30 硬截止前按攻略先交保底版。** 不再继续堆本地小功能。
+>
+> **最新实跑**：已在 AStudio 桌面端选用 `Spark-X2.6 High` 原生加载 `logbook-editor`，把真实试投 T08 写入第二期：**7 张角色卡、18 条引文逐字通过、0 错误 0 提醒**。新一期已公开发布并验证：[航海日志 · 第二期（公开访问）](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html)。证据与产物在 [`submission/native-run/`](submission/native-run/) 与 [`submission/evidence/`](submission/evidence/)。
 
 **v1.4 更新：现场投屏、稿件检索与撤回。** 新增本机投屏页 `/show`：巨大离线二维码 + 实时统计（每 2 秒刷新）+ 最新来稿滚动 + 全屏投影，可直接把笔记本接投影仪。值班台顶部加「投屏展示 ↗」；来稿流水加关键词搜索（队名/队号/稿号/项目/原文）与「只看每队最新主线」；每份稿件可「撤回」（仅本机、需确认、软删除到 `deleted_submissions`、稿号不复用、导出实时排除）。
 

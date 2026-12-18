@@ -32,7 +32,7 @@
 - [x] AStudio 原生执行实录：**已于 12/18 16:09–16:17 实跑**。新建任务可见 `logbook-editor`，选中 Spark-X2.6 High；技能调用、工具轨迹、校验输出与最终报告截图在 `submission/evidence/`。说明：AStudio 内置斜杠菜单中未发现独立 `/init` 命令；能用的是新建任务+技能加载+原生工具轨迹，提交时如实说明，不伪造 `/init` 记录。
 - [x] 端到端可运行主成果：AStudio 的 Spark-X2.6 原生产出第二期 `submission/native-run/archive-02.json` 与 `site/index.html`，含真实试投 T08 新卡，**7 卡 / 18 条引文 / 0 错误 0 提醒**，见 `native-run/validation-summary.md`。
 - [x] **一页案例卡**：`01_case-card.md` 已填入本轮实跑结果；最终递交前可按官方模板排版并检查措辞。`logbook-editor.zip` 作为可附 Skill。
-- [ ] 公网可访问 Artifact：发布工具返回 `state=ready, awaiting-commit`，尚无公开 URL；需在 AStudio 完成 commit 或另用可用静态托管。**未拿到链接前不写已上线**。
+- [x] 公网发布：**16:27 通过 AStudio 内置「网站发布」托管上线**，托管项目 `proj_01a28841d0601f98d753`。公开 URL：<https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html>；AStudio 与独立请求均验证 HTTP 200，含第二期标题、「如我所书解集」「初航鲸」与 S07 原话。Artifact 工具自身只返回 ready，未单独断言其 commit；网站托管链接是已验证的公开交付地址。
 
 **TokenPay 专项（可选加码，不要让它影响主赛道提交）：**
 
