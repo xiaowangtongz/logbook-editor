@@ -213,7 +213,7 @@ background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.86),transparent 44
 
     var cheerTotal = Number(d.cheer_total || 0);
     $('cheerTotal').textContent = cheerTotal;
-    var cheerAddr = String(d.lan_url || '').replace(/\/submit\/?$/, '/cheer');
+    var cheerAddr = String(d.lan_url || '').replace(/\/+$/, '') + '/cheer';
     var podium = (d.teams || []).filter(function (t) { return Number(t.cheer_count || 0) > 0; }).slice().sort(function (a, b) { return Number(b.cheer_count) - Number(a.cheer_count) || String(a.team_id).localeCompare(String(b.team_id)); }).slice(0, 3);
     if (!podium.length) {
       $('cheerPodium').innerHTML = '<span class="cheer-hint">还没有人点灯——手机打开 <b>' + esc(cheerAddr || '/cheer') + '</b>，为喜欢的队伍点亮第一盏。</span>';

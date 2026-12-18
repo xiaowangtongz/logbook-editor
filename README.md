@@ -6,6 +6,8 @@
 >
 > **最新实跑**：已在 AStudio 桌面端选用 `Spark-X2.6 High` 原生加载 `logbook-editor`，把真实试投 T08 写入第二期：**7 张角色卡、18 条引文逐字通过、0 错误 0 提醒**。新一期已公开发布并验证：[航海日志 · 第二期（公开访问）](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html)。证据与产物在 [`submission/native-run/`](submission/native-run/) 与 [`submission/evidence/`](submission/evidence/)。
 
+**v2.0 更新（云端安全模式，代码已就绪，云服务器待部署）：** 新增 `--public-url https://你的域名`、`--admin-password`（或 `LOGBOOK_ADMIN_PASSWORD` 环境变量）。设置公网地址后，二维码/分享链接/总入口全部改用公网地址；`/desk`、`/hub`、`/show`、`/api/desk`、`/api/export`、`/api/teams`、`/api/qr.png`、稿件撤回全部要求管理员登录，不再因反向代理来自回环而误放行。`/admin/login` 使用口令常数时间比较 + 随机会话 Cookie（HttpOnly、SameSite=Strict、HTTPS 下 Secure、12 小时过期、登出服务端吊销）。投稿、应援、样刊、状态保持公开；管理员登录后统一目录自动切到完整 6 项管理视图。**未设置 `--public-url` 时仍是原来的本机/局域网模式**，行为不变。本地已把根样刊切到第二期原生版 `submission/native-run/site/index.html`，与公网发布内容一致；部署步骤见 [`deploy/README-CLOUD.md`](deploy/README-CLOUD.md)。
+
 **v1.6 更新：统一工作台目录 `/hub` ＋ 全站侧边抽屉。** 新增本机总览页 `/hub`：实时概况（队伍/已交/灯塔/覆盖率）+ 五张入口卡（值班台、投屏、应援墙、投稿页、样刊）。本地服务通过 `/nav.js` 自动为所有页面注入同一套 **Shadow DOM 侧边目录**（不污染原页面样式）：左下角「☰ 目录」或 `Alt+H` 呼出，Esc/点遮罩关闭，当前页高亮；投屏页用低干扰半透明按钮；手机局域网访客看到金色「入口」且只列 **写队志／点亮灯塔／看样刊** 三项，不会看到仅本机的管理入口。样刊源文件保持自包含不被改写，注入仅发生在本地 HTTP 响应层。
 
 **v1.5 更新：现场人气应援「点亮灯塔」。** 新增手机应援墙 `/cheer`（局域网公开）：可给喜欢的每支队伍各点一盏灯，点亮后按钮变「已点亮」、金色火光反馈、计数实时更新，浏览器记住已点过的队；投屏页 `/show` 底部新增实时「人气灯塔榜」，显示前三名、各队灯数、全场总灯数，新灯到来会闪光；值班台每队显示 ✦ 灯数并新增「应援墙 ↗」入口。点灯数据独立存于 `day-01.json` 的 `cheers`，不污染投稿、校验、导出与稿号；旧数据自动兼容。**这是现场人气互动，不是专业评审投票**：仅客户端 localStorage 做每浏览器每队一次，无账号/防刷，不应用于正式评奖。
@@ -104,7 +106,8 @@ logbook_editor/
       ├─ show.template.html          ★v1.4：投屏页（巨大二维码 + 实时统计 + v1.5 人气灯塔榜）
       ├─ cheer.template.html         ★v1.5：手机应援墙（点亮灯塔）
       ├─ hub.template.html           ★v1.6 新增：本机工作台总览（实时概况 + 全部入口卡）
-      └─ nav.js                      ★v1.6 新增：全站统一侧边目录（Shadow DOM，无外链）
+      ├─ nav.js                      ★v1.6：全站统一侧边目录（Shadow DOM，无外链）
+      └─ admin-login.template.html   ★v2.0 新增：云端管理员登录页（口令+HttpOnly 会话）
 ```
 
 ## 现场怎么跑：收稿 → 出刊 → 再投稿
@@ -232,7 +235,7 @@ python SCRIPTS/build_page.py work/archive-01.json -o work/site/index.html
 - ✅ HTTP 回归：健康检查 v1.6；实测数据仍 8 队/7 稿/1 灯。回环访问 `/hub`、`/desk`、`/show`、`/cheer`、`/submit`、`/` 全部 200，且每页恰好注入一次 `/nav.js`（位于 `</body>` 前）；`/hub` 含全部五个目标链接与 `Alt+H` 提示；`/nav.js` 返回 `application/javascript`，内容无任何 `http(s)` 外链、不调用网络；局域网 IP 访问 `/hub`、`/desk`、`/show` 仍全部 403，而 `/submit`、`/cheer`、`/nav.js` 公共可读。根样刊本地返回＝原 `demo/index.html` 的换行规范化内容 + 额外一行脚本（源文件字节数与 git 内容未改），原有 H5 脚本可正常运行。
 - ✅ 真实 Chrome（via CUA）实拍 `/hub`：实时概况 8 队/7 已交/1 灯塔/覆盖率 88%，五张卡片、左下金色「目录」按钮、标题与事件胶囊全部正常。点按钮打开管理抽屉：六个入口与底部说明在常见窗口高度下一屏完整可见，当前「工作台总览」高亮；点击「投屏展示」真的跳到 `/show` 且抽屉关闭，投屏页左下出现低干扰半透明「目录」按钮，原二维码、统计与灯塔榜正常。
 - ✅ 用真实局域网地址 `http://10.134.86.138:8787/cheer` 打开访客视角：悬浮按钮文字为金色「入口」，点开只列「写今日队志／点亮灯塔／看今日样刊」三项，当前应援墙高亮，无任何管理入口；点「看今日样刊」真实跳到本机托管的 H5，原头图/按钮正常且左下只多一个「入口」。实测发现并修复了一处 Shadow DOM 打开态选择器（`:host(.open) .lb-drawer`）以及常见窗口高度下第六项被截断的问题，最终复拍六项全部可见。
-- ✅ `desk_server.py` `py_compile` 通过，`nav.js` 与抽取的 `hub.template.html` 内联脚本 `node --check` 通过。zip 含 27 个文件；公开 AStudio 静态托管的第二期是独立只读副本，不含此需要本地服务的目录注入（离线 `demo/index.html` 直接双击也不含侧边栏，侧边栏只在本地 HTTP 服务内出现）。
+- ✅ `desk_server.py` `py_compile` 通过，`nav.js` 与抽取的 `hub.template.html` 内联脚本 `node --check` 通过。v1.6 时 zip 含 27 个文件（v2.0 增至 28 个）；公开 AStudio 静态托管的第二期是独立只读副本，不含此需要本地服务的目录注入（离线 `demo/index.html` 直接双击也不含侧边栏，侧边栏只在本地 HTTP 服务内出现）。
 
 **v1.5 人气灯塔榜 / 应援墙：**
 

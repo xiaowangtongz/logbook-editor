@@ -7,6 +7,7 @@
   var here = location.pathname.replace(/\/+$/, '') || '/';
   if (here === '/index.html') here = '/';
   var localHost = ['127.0.0.1', 'localhost', '::1', '[::1]'].indexOf(location.hostname) !== -1;
+  var adminView = localHost || window.__LOGBOOK_ADMIN__ === true;
   var organizerItems = [
     { href: '/hub', title: '工作台总览', desc: '所有入口 · 现场实时概况', tag: '目录' },
     { href: '/desk', title: '收稿值班台', desc: '进度 · 催稿 · 稿件 · 撤回 · 导出' },
@@ -20,7 +21,7 @@
     { href: '/cheer', title: '点亮灯塔', desc: '为喜欢的队伍应援，一人一队一盏' },
     { href: '/', title: '看今日样刊', desc: '看看各队变成了哪片海' }
   ];
-  var items = localHost ? organizerItems : guestItems;
+  var items = adminView ? organizerItems : guestItems;
   var pageName = { '/hub': '工作台总览', '/desk': '收稿值班台', '/show': '投屏展示', '/cheer': '应援墙', '/submit': '手机投稿页', '/': '今日样刊' }[here] || '';
   var projector = here === '/show';
 
@@ -37,7 +38,7 @@
 
   var host = document.createElement('div');
   host.id = 'logbook-nav-root';
-  host.setAttribute('data-logbook-nav', localHost ? 'organizer' : 'guest');
+  host.setAttribute('data-logbook-nav', adminView ? 'organizer' : 'guest');
   var shadow = host.attachShadow({ mode: 'open' });
   var navHtml = items.map(function (it, idx) {
     var active = here === it.href;
@@ -84,13 +85,13 @@
     '@media(max-width:600px){.lb-btn{left:14px;bottom:calc(15px + env(safe-area-inset-bottom));padding:9px 14px 9px 11px;font-size:12px}}' +
     '@media(prefers-reduced-motion:reduce){*{transition:none!important}}' +
     '</style>' +
-    '<button class="lb-btn' + (projector ? ' subtle' : '') + '" type="button" aria-label="打开目录" aria-expanded="false" title="打开航海日志目录（Alt+H）">' + icon('menu') + '<span>' + (localHost ? '目录' : '入口') + '</span></button>' +
+    '<button class="lb-btn' + (projector ? ' subtle' : '') + '" type="button" aria-label="打开目录" aria-expanded="false" title="打开航海日志目录（Alt+H）">' + icon('menu') + '<span>' + (adminView ? '目录' : '入口') + '</span></button>' +
     '<div class="lb-scrim"></div>' +
     '<aside class="lb-drawer" role="dialog" aria-modal="true" aria-label="航海日志目录" aria-hidden="true">' +
-      '<div class="lb-head"><div><span class="lb-kicker">' + icon('spark') + 'LOGBOOK · ' + (localHost ? 'STUDIO' : 'LIVE') + '</span><div class="lb-brand">航海日志</div><div class="lb-sub">' + (localHost ? '主编的本机工作台' : '现场入口 · 找到你想去的地方') + '</div></div><button class="lb-close" type="button" aria-label="关闭目录">' + icon('close') + '</button></div>' +
-      '<div class="lb-label">' + (localHost ? '本机目录 · ' + (pageName || '现场工作台') : '现场目录 · SAME WI-FI') + '</div>' +
+      '<div class="lb-head"><div><span class="lb-kicker">' + icon('spark') + 'LOGBOOK · ' + (adminView ? 'STUDIO' : 'LIVE') + '</span><div class="lb-brand">航海日志</div><div class="lb-sub">' + (adminView ? '主编的工作台' : '现场入口 · 找到你想去的地方') + '</div></div><button class="lb-close" type="button" aria-label="关闭目录">' + icon('close') + '</button></div>' +
+      '<div class="lb-label">' + (adminView ? '管理目录 · ' + (pageName || '现场工作台') : '现场目录 · SAME WI-FI') + '</div>' +
       '<nav class="lb-list" aria-label="页面目录">' + navHtml + '</nav>' +
-      '<div class="lb-foot"><b>' + (localHost ? '仅回环地址显示管理工作台' : '你已经在现场啦') + '</b>' + (localHost ? '当前页面：' + (pageName || '现场页面') + '　·　按 Esc 关闭<br>手机访问此电脑的局域网地址时，只显示投稿／应援／样刊入口。' : '写稿、点灯、看角色卡，都在这里。<br>同一 WiFi 的手机直接打开即可；投稿与应援数据会实时出现在大屏。') + '</div>' +
+      '<div class="lb-foot"><b>' + (adminView ? '管理员视图已启用' : '你已经在现场啦') + '</b>' + (adminView ? '当前页面：' + (pageName || '现场页面') + '　·　按 Esc 关闭<br>管理员登录后才显示完整工作台；访客只看到投稿／应援／样刊入口。' : '写稿、点灯、看角色卡，都在这里。<br>同一 WiFi 的手机直接打开即可；投稿与应援数据会实时出现在大屏。') + '</div>' +
     '</aside>';
 
   var ui = { btn: shadow.querySelector('.lb-btn'), close: shadow.querySelector('.lb-close'), scrim: shadow.querySelector('.lb-scrim'), drawer: shadow.querySelector('.lb-drawer') };

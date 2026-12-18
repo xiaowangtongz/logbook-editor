@@ -1,0 +1,47 @@
+# 航海日志 v2.0 · 云端安全部署手册
+
+> 目标：公网与本地同一套功能；**只新增独立站点，不碰云服务器上已有的两个网站、目录、数据库、端口或证书**。部署前必须先只读检查端口与现有 Web 服务配置。
+
+## 架构
+
+```
+手机 / 电脑浏览器
+      │ HTTPS 443（已有 Nginx/Caddy 新增一个独立 server_name 或独立端口）
+      ▼
+127.0.0.1:18787  ← 新建：logbook-desk.service（仅监听回环，不对公网开端口）
+      │
+      ├─ 公开：/ 第二期样刊 · /submit · /cheer · /api/state · /api/submit · /api/cheer · /nav.js · /admin/login
+      └─ 需管理员 Cookie：/hub · /desk · /show · /api/desk · /api/export · /api/teams · /api/qr.png · DELETE /api/submissions/*
+```
+
+- 应用目录：`/opt/logbook/app`（只放源码与模板，不含用户数据）
+- 数据目录：`/opt/logbook/data`（`day-01.json`，权限 700；独立于其他网站）
+- 样刊：`/opt/logbook/site/index.html`（第二期原生版）
+- 回环端口：`18787`（部署前用 `ss -lntp` 确认未占用；避开已有站点端口）
+- 管理员口令只存在 `/opt/logbook/logbook.env`（权限 600），不写进仓库/命令行。
+
+## 云端 v2.0 安全改动
+
+- `--public-url https://你的域名`：二维码、分享地址、总目录链接统一使用公网地址，不再使用局域网 IP。
+- `--public-url` 启用云端模式：即使请求来自本机/反代，`/desk`、`/hub`、`/show`、原文导出、队伍登记、二维码、撤回都必须带管理员会话 Cookie。
+- 管理员登录：`/admin/login`，口令经 `hmac.compare_digest` 比较，成功发随机 256-bit 会话（内存保存 12h），Cookie 为 `HttpOnly; SameSite=Strict; Secure`。
+- 登出服务端吊销；伪造/过期会话无效。
+- 公开访客只看到投稿、应援、样刊与访客版导航；管理员登录后导航自动显示全部 6 项。
+- 后端 `--host 127.0.0.1`，公网只通过 HTTPS 反代进入。
+
+## 仍建议加的反滥用措施（公网运行前）
+
+- 在现有 Nginx 对新域名/路径配置 `limit_req`：`/api/submit` 每 IP 约 6–12 次/分钟，`/api/cheer` 约 30–60 次/分钟，`/api/admin/login` 约 5–10 次/分钟，并限制请求体 64KB。
+- 管理员口令使用 20+ 位随机值；若站点可能被持续攻击，建议加 Cloudflare 或云厂商 WAF。
+- 数据目录定期备份；应用内存会话在重启后失效，需要重新登录（正常行为）。
+- 云端 v2.0 仍是单进程 Python 服务；足够单场活动使用，不要当大型多租户 SaaS。
+
+## 部署时只读检查（SSH 恢复后先执行）
+
+```bash
+hostname; cat /etc/os-release | head -3; python3 --version
+ss -lntp                         # 记录现有两个网站端口，不触碰其进程
+ps -eo pid,comm,args | grep -E 'nginx|caddy|apache|httpd' | grep -v grep
+nginx -T 2>/dev/null | head -80  # 如使用 Nginx，先备份再新增独立 conf，不重写旧配置
+ls -la /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null
+```

@@ -20,23 +20,29 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hmac
 import io
 import json
 import os
 import re
+import secrets
 import socket
 import sys
 import threading
+import time
 import traceback
 import unicodedata
+from http.cookies import SimpleCookie
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "1.6"
+VERSION = "2.0"
+ADMIN_COOKIE = "logbook_admin"
+ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
 # 随技能一起分发，无需安装、无需联网。
 sys.path.insert(0, str(ROOT / "vendor"))
@@ -357,11 +363,11 @@ def get_lan_ip() -> str | None:
     return None
 
 
-def with_nav(html: bytes) -> bytes:
+def with_nav(html: bytes, admin: bool = False) -> bytes:
     """给本地服务返回的每个 HTML 页面注入统一导航脚本；文件本身保持自包含。"""
     marker = b"</body>"
     at = html.lower().rfind(marker)
-    script = b'\n<script src="/nav.js" defer></script>\n'
+    script = (b'\n<script>window.__LOGBOOK_ADMIN__=true;</script>\n' if admin else b'') + b'<script src="/nav.js" defer></script>\n'
     if at == -1:
         return html + script
     return html[:at] + script + html[at:]
@@ -399,16 +405,63 @@ class Handler(BaseHTTPRequestHandler):
         self._send(status, text.encode("utf-8"), "text/html; charset=utf-8")
 
     def _page(self, data: bytes) -> None:
-        self._send(200, with_nav(data), "text/html; charset=utf-8")
+        self._send(200, with_nav(data, admin=self._is_admin()), "text/html; charset=utf-8")
+
+    def _redirect(self, location: str) -> None:
+        self._send(302, b"", "text/html; charset=utf-8", {"Location": location})
 
     def _is_local(self) -> bool:
         return (self.client_address[0] or "") in LOOPBACK
 
-    def _forbid_remote(self) -> bool:
-        if not self._is_local():
-            self._json(403, {"ok": False, "error": "值班台与导出仅限本机访问。"})
-            return True
+    def _session_token(self) -> str:
+        raw = self.headers.get("Cookie") or ""
+        if not raw:
+            return ""
+        try:
+            jar = SimpleCookie()
+            jar.load(raw)
+            morsel = jar.get(ADMIN_COOKIE)
+            return morsel.value if morsel else ""
+        except Exception:
+            return ""
+
+    def _is_admin(self) -> bool:
+        if not getattr(self.server, "public_url", None):
+            return self._is_local()
+        token = self._session_token()
+        if not token:
+            return False
+        with self.server.sessions_lock:
+            expiry = self.server.sessions.get(token, 0)
+            if expiry and expiry > time.time():
+                return True
+            self.server.sessions.pop(token, None)
         return False
+
+    def _require_admin_api(self) -> bool:
+        if self._is_admin():
+            return False
+        if getattr(self.server, "public_url", None):
+            self._json(401, {"ok": False, "error": "需要管理员登录。", "login": "/admin/login"})
+        else:
+            self._json(403, {"ok": False, "error": "值班台与导出仅限本机访问。"})
+        return True
+
+    def _require_admin_page(self) -> bool:
+        if self._is_admin():
+            return False
+        if getattr(self.server, "public_url", None):
+            self._redirect("/admin/login?next=" + quote(urlparse(self.path).path, safe="/"))
+        else:
+            self._json(403, {"ok": False, "error": "值班台与导出仅限本机访问。"})
+        return True
+
+    def _session_cookie(self, token: str, max_age: int) -> str:
+        secure = "; Secure" if str(getattr(self.server, "public_url", "") or "").startswith("https://") else ""
+        return f"{ADMIN_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}{secure}"
+
+    def _forbid_remote(self) -> bool:
+        return self._require_admin_api()
 
     def _read_site(self) -> bytes | None:
         try:
@@ -451,8 +504,19 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self._page(data)
                 return
+            if path in ("/admin/login", "/admin/login/"):
+                try:
+                    data = (TEMPLATES / "admin-login.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>登录页模板缺失。</p>")
+                    return
+                self._send(200, data, "text/html; charset=utf-8")
+                return
+            if path == "/api/admin/session":
+                self._json(200, {"ok": True, "admin": self._is_admin(), "cloud": bool(getattr(self.server, "public_url", None))})
+                return
             if path in ("/hub", "/hub/"):
-                if self._forbid_remote():
+                if self._require_admin_page():
                     return
                 try:
                     data = (TEMPLATES / "hub.template.html").read_bytes()
@@ -462,7 +526,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._page(data)
                 return
             if path in ("/desk", "/desk/"):
-                if self._forbid_remote():
+                if self._require_admin_page():
                     return
                 try:
                     data = (TEMPLATES / "desk.template.html").read_bytes()
@@ -472,7 +536,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._page(data)
                 return
             if path in ("/show", "/show/"):
-                if self._forbid_remote():
+                if self._require_admin_page():
                     return
                 try:
                     data = (TEMPLATES / "show.template.html").read_bytes()
@@ -573,6 +637,27 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.store.add_submission(payload)
                 self._json(201, {"ok": True, **result})
                 return
+            if path == "/api/admin/login":
+                supplied = payload.get("password") if isinstance(payload, dict) else ""
+                expected = getattr(self.server, "admin_password", None)
+                if not expected or not isinstance(supplied, str) or not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
+                    time.sleep(0.35)
+                    self._json(401, {"ok": False, "error": "管理员口令不正确。"})
+                    return
+                token = secrets.token_urlsafe(32)
+                now = time.time()
+                with self.server.sessions_lock:
+                    for old in [k for k, exp in self.server.sessions.items() if exp <= now]:
+                        self.server.sessions.pop(old, None)
+                    self.server.sessions[token] = now + ADMIN_TTL
+                self._json(200, {"ok": True, "admin": True, "expires_in": ADMIN_TTL}, {"Set-Cookie": self._session_cookie(token, ADMIN_TTL)})
+                return
+            if path == "/api/admin/logout":
+                token = self._session_token()
+                with self.server.sessions_lock:
+                    self.server.sessions.pop(token, None)
+                self._json(200, {"ok": True, "admin": False}, {"Set-Cookie": self._session_cookie("", 0)})
+                return
             if path == "/api/cheer":
                 result = self.server.store.add_cheer(payload)
                 self._json(201, {"ok": True, **result})
@@ -629,6 +714,8 @@ def main() -> int:
     parser.add_argument("--site", type=Path, default=Path("work") / "site" / "index.html", help="已构建的样刊 H5 路径")
     parser.add_argument("--host", default="127.0.0.1", help="监听地址；要让同一 WiFi 的手机投稿用 0.0.0.0")
     parser.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
+    parser.add_argument("--public-url", default=None, help="v2.0 云端模式：公网基址，如 https://logbook.example.com（启用管理员登录，二维码使用此地址）")
+    parser.add_argument("--admin-password", default=None, help="云端管理员口令；也可用环境变量 LOGBOOK_ADMIN_PASSWORD，避免出现在命令历史中")
     args = parser.parse_args()
 
     if not DAY_RE.match(args.day):
@@ -638,6 +725,19 @@ def main() -> int:
         print("[参数错误] --date 应为 YYYY-MM-DD。")
         return 2
     day_label = args.day_label or ("DAY " + args.day)
+    public_url = str(args.public_url or "").strip().rstrip("/")
+    if public_url and not re.match(r"^https?://[A-Za-z0-9._:-]+(?::[0-9]+)?$", public_url):
+        print("[参数错误] --public-url 应为 http(s)://域名或IP[:端口]，不要带路径。")
+        return 2
+    admin_password = None
+    if public_url:
+        admin_password = str(args.admin_password or os.environ.get("LOGBOOK_ADMIN_PASSWORD") or "").strip()
+        if not admin_password:
+            admin_password = secrets.token_urlsafe(12)
+            print("[提示] 未设置管理员口令，已生成随机口令（仅本次启动有效；正式部署请设置 LOGBOOK_ADMIN_PASSWORD）。")
+        elif len(admin_password) < 10:
+            print("[参数错误] 云端管理员口令至少 10 个字符，建议 16 位以上随机口令。")
+            return 2
     data_file = args.data_dir / f"day-{args.day}.json"
     try:
         store = DeskStore(data_file, args.event, args.date, day_label)
@@ -673,10 +773,32 @@ def main() -> int:
         net_info["lan_url"] = f"http://{lan_ip}:{actual_port}"
         net_info["share_url"] = f"http://{lan_ip}:{actual_port}/submit"
     net_info["share_url"] = net_info["share_url"].replace(f":{args.port}", f":{actual_port}")
+    if public_url:
+        net_info.update({
+            "lan_enabled": True,
+            "lan_url": public_url,
+            "share_url": public_url + "/submit",
+            "desk_url": public_url + "/desk",
+            "hub_url": public_url + "/hub",
+            "public_mode": True,
+        })
+    httpd.public_url = public_url or None
+    httpd.admin_password = admin_password
+    httpd.sessions = {}
+    httpd.sessions_lock = threading.Lock()
     event = store.data["event"]
     print("=" * 62)
     print("航海日志 · 收稿台已启动")
-    print(f"  总目录（仅本机，建议先开这个）：http://127.0.0.1:{actual_port}/hub")
+    if public_url:
+        print("  运行模式：云端 v2.0（管理页需要登录，公开页：样刊/投稿/应援）")
+        print(f"  公网总入口：{public_url}/hub")
+        print(f"  手机投稿：{public_url}/submit　手机应援：{public_url}/cheer")
+        if not args.admin_password and not os.environ.get("LOGBOOK_ADMIN_PASSWORD"):
+            print(f"  本次管理员口令：{admin_password}　（请立即妥善保存）")
+        else:
+            print("  管理员口令：已配置（不在此回显）")
+    else:
+        print(f"  总目录（仅本机，建议先开这个）：http://127.0.0.1:{actual_port}/hub")
     print(f"  场次：{event.get('name')}｜{event.get('day_label')}｜{event.get('date')}")
     print(f"  数据：{data_file.resolve()}")
     print(f"  样刊：{'http://127.0.0.1:' + str(actual_port) + '/' if args.site else '未指定'}（当前文件{'已就绪' if args.site.is_file() else '尚未构建'}）")
@@ -684,7 +806,7 @@ def main() -> int:
     if lan_enabled and lan_ip:
         print(f"  手机投稿（同一 WiFi）：http://{lan_ip}:{actual_port}/submit")
         print(f"  导出给 Agent：http://127.0.0.1:{actual_port}/api/export")
-    else:
+    elif not public_url:
         print("  ⚠ 当前只监听本机：手机无法直接投稿。要现场收稿请加 --host 0.0.0.0")
     print(f"  值班台（仅本机）：http://127.0.0.1:{actual_port}/desk")
     print("  按 Ctrl+C 停止")
