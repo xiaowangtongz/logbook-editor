@@ -29,9 +29,10 @@
 
 **Agent 赛道专属必交：**
 
-- [ ] AStudio 原生执行实录：`/init` 记录、运行轨迹、Spark-X2.6 使用证据（官方页面若自动命中，仍自行截图/留档）。
-- [ ] 端到端可运行主成果（在 AStudio 中产出新一期 archive／页面，最好把真实试投 T08 写进去）。
-- [ ] **一页案例卡**（模板见 `01_case-card.md`，鼓励附 Skill；我们的 `logbook-editor.zip` 就是可附的 Skill）。
+- [x] AStudio 原生执行实录：**已于 12/18 16:09–16:17 实跑**。新建任务可见 `logbook-editor`，选中 Spark-X2.6 High；技能调用、工具轨迹、校验输出与最终报告截图在 `submission/evidence/`。说明：AStudio 内置斜杠菜单中未发现独立 `/init` 命令；能用的是新建任务+技能加载+原生工具轨迹，提交时如实说明，不伪造 `/init` 记录。
+- [x] 端到端可运行主成果：AStudio 的 Spark-X2.6 原生产出第二期 `submission/native-run/archive-02.json` 与 `site/index.html`，含真实试投 T08 新卡，**7 卡 / 18 条引文 / 0 错误 0 提醒**，见 `native-run/validation-summary.md`。
+- [x] **一页案例卡**：`01_case-card.md` 已填入本轮实跑结果；最终递交前可按官方模板排版并检查措辞。`logbook-editor.zip` 作为可附 Skill。
+- [ ] 公网可访问 Artifact：发布工具返回 `state=ready, awaiting-commit`，尚无公开 URL；需在 AStudio 完成 commit 或另用可用静态托管。**未拿到链接前不写已上线**。
 
 **TokenPay 专项（可选加码，不要让它影响主赛道提交）：**
 
