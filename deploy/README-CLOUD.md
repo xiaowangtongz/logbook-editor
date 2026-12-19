@@ -1,6 +1,6 @@
 # 航海日志 v2.0 · 云端安全部署手册
 
-> **v2.3（2026-12-19）**：已上线出刊质检徽章与今日战报复制，应用备份 `/opt/logbook/app-v2.2-backup.tar.gz`。`/opt/logbook/site/quality.json` 保存当前第三期真实校验清单（8卡/19条逐字通过/0错0警，引擎标为离线快速模板非大模型）；快速入册自动重写并备份它。Spark精修第三期待AStudio重开后继续，届时须一起替换 index/edition/archive/quality。
+> **v2.3（2026-12-19）**：已上线出刊质检徽章与今日战报复制，应用备份 `/opt/logbook/app-v2.2-backup.tar.gz`。`/opt/logbook/site/quality.json` 保存当前第三期真实校验清单（8卡/19条逐字通过/0错0警，引擎标为离线快速模板非大模型）；快速入册自动重写并备份它。**已完成 Spark-X2.6 High 原生精修并替换最终公网第三期**（主题七灯未熄，一艇新来；T09 海豚·浪尖小喵；旧7卡完全原样）；`site/index.html`、`edition.json`、`archive-current.json`、`quality.json` 同步替换，quality 已标 `astudio_spark_x26`。旧模板版留档 `data/editions/archive-03-quick-template.json` 与 `backups/issue03-quick-*`。
 >
 > **v2.2（2026-12-19）**：已上线一键快速入册；应用备份 `/opt/logbook/app-v2.1-backup.tar.gz`（前一版 `/opt/logbook/app-v2.0-backup.tar.gz`）。`/opt/logbook/site` 归 `logbook:logbook`（目录 755、文件 644）供独立服务原子发布自己的 `index.html` / `edition.json` / `archive-current.json`；`archive-current.json` 初始为第二期源数据。新一期与旧版备份写入 `/opt/logbook/data/editions/`（`archive-NN.json` 与 `backups/`）。真实 `day-01.json` 不属于发布覆盖对象，哈希保持原样。生产默认仍保留 T09 待入册，等待管理员在值班台确认点击「快速入册」。
 >
