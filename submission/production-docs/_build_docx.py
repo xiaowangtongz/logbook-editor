@@ -355,7 +355,7 @@ def render(md_path: Path, out_path: Path):
 def main():
     try: sys.stdout.reconfigure(encoding="utf-8")
     except Exception: pass
-    targets = ["01_作品简介", "02_项目介绍_完整版", "03_一页案例卡_生产版", "04_提交信息速填卡", "06_生产上线与验收记录"]
+    targets = ["01_作品简介", "02_项目介绍_完整版", "03_一页案例卡_生产版", "04_提交信息速填卡", "06_生产上线与验收记录", "07_PPT路演讲解词_千帆竞发版"]
     for stem in targets:
         src = BASE / (stem + ".md"); dst = BASE / (stem + ".docx")
         if not src.exists():
