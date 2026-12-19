@@ -6,7 +6,14 @@
 >
 > **最新实跑**：已在 AStudio 桌面端选用 `Spark-X2.6 High` 原生加载 `logbook-editor`，把真实试投 T08 写入第二期：**7 张角色卡、18 条引文逐字通过、0 错误 0 提醒**。新一期已公开发布并验证：[航海日志 · 第二期（公开访问）](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html)。证据与产物在 [`submission/native-run/`](submission/native-run/) 与 [`submission/evidence/`](submission/evidence/)。
 
+**v2.1 更新：公网样刊实时同步「实时稿箱」已上线。** 公网首页 `https://xiao-wang-tz.cn:8443/` 现在每 3 秒读取云端公开状态：右下角悬浮入口显示「新入港 · 待入册 N」；点击滚动到「新入港的船，先在这里亮个相」实时稿箱，显示已报名/已交稿/稿件数、当前在刊期号与已入册卡数、**待入册新队**（队号、队名、已收稿数、最后来稿时间）、最新抵达稿件回执（稿号/队号/队名/时间）。**只公开回执信息，不展示未入刊原文、选题或模型生成内容**。在刊角色名单来自样刊同目录 `edition.json`（`build_page.py` 出刊时自动同步写入）；新交稿或新队出现时自动更新并发光提醒，无需刷新；模块滚入视野时悬浮入口自动收起避免遮挡。编辑部值班台同步给已交稿但尚未入册的新队加 `✦ 待入册 · 新队` 徽标，便于决定下一期入册。角色卡本身仍需编辑部正式出刊，不会未经审核自动生成/公开。截图见 `preview/v21-live-top.webp`、`preview/v21-live-inbox.webp`。
+
 **v2.0 已上线云服务器：统一公网入口 https://xiao-wang-tz.cn:8443/ 。** 手机流量/任意网络可访问同一套 v2.0：公开访客看第二期样刊、投稿、应援；管理员登录 `/admin/login` 后可用总目录、值班台、投屏、原文/导出、二维码、加队、撤回。二维码与分享链接已自动使用该 HTTPS 地址。旧的 AStudio 静态第二期保留为历史快照；完整的动态功能以本云端地址为准。部署在阿里云 ECS（Ubuntu22.04，独立 systemd 服务 `logbook-desk` 仅监听127.0.0.1:18787，由 Nginx 新增独立端口8443反代）；旧站 `yideng`/`lingxi` 配置校验和未变、仍200。 新增 `--public-url https://你的域名`、`--admin-password`（或 `LOGBOOK_ADMIN_PASSWORD` 环境变量）。设置公网地址后，二维码/分享链接/总入口全部改用公网地址；`/desk`、`/hub`、`/show`、`/api/desk`、`/api/export`、`/api/teams`、`/api/qr.png`、稿件撤回全部要求管理员登录，不再因反向代理来自回环而误放行。`/admin/login` 使用口令常数时间比较 + 随机会话 Cookie（HttpOnly、SameSite=Strict、HTTPS 下 Secure、12 小时过期、登出服务端吊销）。投稿、应援、样刊、状态保持公开；管理员登录后统一目录自动切到完整 6 项管理视图。**未设置 `--public-url` 时仍是原来的本机/局域网模式**，行为不变。本地已把根样刊切到第二期原生版 `submission/native-run/site/index.html`，与公网发布内容一致；部署步骤见 [`deploy/README-CLOUD.md`](deploy/README-CLOUD.md)。
+
+**v2.1 实时稿箱验证：**
+- 本地用云端生产数据的副本回归 **16/16**：v2.1；`/api/state`、`/api/desk` 带 edition（第02期/7张，名单 T01–T06、T08），生产记录的待入册集合精确等于 T09；公开状态无 raw_text；`/live.js` 仅注入根样刊且在 nav 前一次，不注入 submit/cheer/hub/desk/show；脚本只读公开字段，不读取原文/项目/不含外链。
+- 真实 Chrome（via CUA）验收：在测试副本上 POST 新队「轻舟测试队」→ 返回 S09/T10；已打开的样刊无需刷新，3 秒轮询内实时横幅从 9/8/8变10/9/9，待入册由1变2，新稿出现在最新抵达首位；原文只在值班台可见，未出现在公网样刊 DOM/公开状态中。抓到并修复了第一次渲染时悬浮按钮节点引用范围错误（导致误报离线）和 IntersectionObserver 在首页误隐藏入口的问题，最终首页悬浮入口正常显示、滚到稿箱时自动收起。值班台长队名被新徽标挤压的问题也修复（pending 行自动两行布局）。
+- 已上传 v2.1 仅更新 `/opt/logbook/app`（保留旧版 `/opt/logbook/app-v2.0-backup.tar.gz`），新增 `/opt/logbook/site/edition.json` 只读元数据；**只重启 `logbook-desk`**，Nginx 与旧站未动。生产 `/opt/logbook/data/day-01.json` SHA-256 更新前后完全相同 `07789269…41731`：仍9队/8已交/8稿/9灯。公网 `https://xiao-wang-tz.cn:8443/` 生产实拍确认实时稿箱显示 T09「小男娘喵喵喵」待入册、9/8/8、S08 回执时间，不含任何原文；页面静态源本身不内嵌 T09（完全动态注入）。旧站两个仍200。公网回归19项中1条初测误把“7 位航海者”当作静态字符串（它由原有前端脚本拼出），其余全部通过，内容与交互已由真实浏览器确认。
 
 **v2.0 云端部署验证：**
 

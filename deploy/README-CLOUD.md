@@ -1,5 +1,7 @@
 # 航海日志 v2.0 · 云端安全部署手册
 
+> **v2.1（2026-12-19）**：已上线实时稿箱，云端版本 2.1；`/opt/logbook/app-v2.0-backup.tar.gz` 为上一版应用备份，`/opt/logbook/site/edition.json` 为第二期入册名单（7张）。实时稿箱只读公开状态，新稿/新队3秒内显示但不公开原文；角色卡仍需正式出刊更新 H5+edition.json。生产数据 `day-01.json` 哈希更新前后一致，未被部署改动。
+>
 > **已部署状态（2026-12-18）**：统一公网入口 **https://xiao-wang-tz.cn:8443/**，ECS `8.153.206.89`（Ubuntu 22.04，Python 3.10.12）。独立 systemd 服务 `logbook-desk` → `127.0.0.1:18787`；新增 Nginx `sites-available/logbook` 仅监听8443并复用既有证书，旧 `yideng`/`lingxi` 配置未改。ECS 安全组与服务器 UFW 各新增一条 TCP8443 允许规则。管理员口令只保存在本机 `_cloud_secret/admin-password.txt` 与服务器 `/opt/logbook/logbook.env`（600）。下文保留为维护/重建说明。
 
 > 目标：公网与本地同一套功能；**只新增独立站点，不碰云服务器上已有的两个网站、目录、数据库、端口或证书**。部署前必须先只读检查端口与现有 Web 服务配置。

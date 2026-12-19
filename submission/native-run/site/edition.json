@@ -1,0 +1,38 @@
+{
+  "issue_no": 2,
+  "issue_label": "第二期",
+  "theme": "新船入港，灯未熄",
+  "date": "2026-12-18",
+  "day_label": "DAY 01 · OPEN",
+  "strapline": "HACKFLOWS S1 · 48H 群像连载",
+  "cast": [
+    {
+      "team_id": "T01",
+      "team_name": "报错收容所"
+    },
+    {
+      "team_id": "T02",
+      "team_name": "工具比人多"
+    },
+    {
+      "team_id": "T03",
+      "team_name": "别问，问就是能跑"
+    },
+    {
+      "team_id": "T04",
+      "team_name": "三点水"
+    },
+    {
+      "team_id": "T05",
+      "team_name": "一晚上六个主意"
+    },
+    {
+      "team_id": "T06",
+      "team_name": "慢慢来比较快"
+    },
+    {
+      "team_id": "T08",
+      "team_name": "如我所书解集"
+    }
+  ]
+}

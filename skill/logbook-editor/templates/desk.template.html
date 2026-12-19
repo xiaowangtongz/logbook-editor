@@ -134,6 +134,11 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
 .feed-team-id{font-family:var(--mono);font-size:9px;color:#8b7b60;font-weight:700;letter-spacing:.04em}
 .latest-tag{font-size:9px;font-weight:800;letter-spacing:.07em;color:#186049;background:rgba(52,160,116,.13);border:1px solid rgba(34,132,94,.24);border-radius:999px;padding:1px 7px}
 .cheer-mini{font-size:9px;font-weight:800;letter-spacing:.03em;color:#ffe1a1;background:rgba(242,200,121,.095);border:1px solid rgba(242,200,121,.25);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.pending-mini{font-size:9px;font-weight:800;letter-spacing:.03em;color:#a8f0d0;background:rgba(127,217,163,.1);border:1px solid rgba(127,217,163,.3);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.roster-item.pending-new{flex-wrap:wrap;row-gap:7px}
+.roster-item.pending-new .roster-main{flex:1 1 calc(100% - 58px)}
+.roster-item.pending-new .roster-status{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.roster-item.pending-new .roster-status .time{display:inline;margin-top:0}
 .feed-time{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:700;color:#8f7e62;white-space:nowrap;letter-spacing:.02em}
 .feed-project{font-size:10.5px;color:#766b57;margin-top:3px;letter-spacing:.02em}
 .feed-text{margin:8px 0 0;font-family:var(--serif);font-size:14.5px;line-height:1.9;color:#263b44;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:.012em}
@@ -349,16 +354,19 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
 
   function renderRoster(d) {
     var box = $('rosterList');
+    var published = {};
+    if (d.edition && d.edition.cast) d.edition.cast.forEach(function (c) { if (c && c.team_id) published[c.team_id] = true; });
     if (!d.teams.length) {
       box.innerHTML = '<div class="empty">还没有队伍报名。<br>把手机投稿入口发到群里，第一支来稿的队伍会自动登记；也可以在下面先手工登记。</div>';
     } else {
       box.innerHTML = d.teams.map(function (t) {
         var done = t.submitted_today;
+        var pendingNew = done && !published[t.team_id];
         var linkBtn = d.lan_enabled ? '<button class="icon-btn" type="button" data-teamlink="' + esc(t.team_name) + '" title="复制「' + esc(t.team_name) + '」的专属投稿链接（自动预填队名）" aria-label="复制 ' + esc(t.team_name) + ' 的专属投稿链接">🔗</button><button class="icon-btn" type="button" data-teamqr="' + esc(t.team_id) + '" title="显示「' + esc(t.team_name) + '」的专属二维码（预填队名）" aria-label="显示 ' + esc(t.team_name) + ' 的专属二维码"><span style="font-size:8px;font-weight:800;letter-spacing:-.02em">QR</span></button>' : '';
-        return '<div class="roster-item ' + (done ? 'done' : 'waiting') + '">' +
+        return '<div class="roster-item ' + (done ? 'done' : 'waiting') + (pendingNew ? ' pending-new' : '') + '">' +
           '<span class="roster-id">' + esc(t.team_id) + '</span>' +
           '<div class="roster-main"><div class="roster-name">' + esc(t.team_name) + '</div>' + (t.project ? '<div class="roster-project">' + esc(t.project) + '</div>' : '') + '</div>' +
-          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (t.cheer_count ? '<span class="cheer-mini">✦ ' + esc(t.cheer_count) + ' 灯</span>' : '') + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + linkBtn +
+          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (pendingNew ? '<span class="pending-mini" title="稿件已收到，还没有写进当前已发布样刊">✦ 待入册 · 新队</span>' : '') + (t.cheer_count ? '<span class="cheer-mini">✦ ' + esc(t.cheer_count) + ' 灯</span>' : '') + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + linkBtn +
           '</div>';
       }).join('');
     }

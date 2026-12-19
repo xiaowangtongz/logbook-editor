@@ -25,6 +25,7 @@
 - 原生安装：通过内置「技能创建器」原样安装到 AStudio 技能目录，24 个文件哈希逐一核对一致、格式校验通过；新任务斜杠技能列表已识别 `logbook-editor`。
 - 原生执行实录：在 AStudio「新建任务」选中 **Spark-X2.6 High / 完全访问**，调用 `logbook-editor`，由它读取真实导出与上期样刊、原生编写 `make_archive02.py` 生成 `archive-02.json`、执行 `validate_archive.py` 和 `build_page.py`、回读验证产物。界面实拍见 `submission/evidence/astudio-01…07*.webp`；本地产物、脚本与官方 validator 完整输出见 `submission/native-run/`。
 - **统一全功能公网入口（v2.0）：[https://xiao-wang-tz.cn:8443/](https://xiao-wang-tz.cn:8443/)** —— 部署于阿里云 ECS 的本项目实例，与本地同一套 v2.0：访客直接看第二期、扫码投稿、点灯应援；管理员口令登录后使用总目录/值班台/投屏/导出/二维码。独立 HTTPS 请求确认 HTTP 200、T08 初航鲸与 S07 原话、游客无管理标记、匿名导出401、管理员 Cookie 为 HttpOnly+SameSite=Strict+Secure。
+- **实时稿箱**：公网样刊每 3 秒同步收稿台；新队/新稿抵达即时出现「待入册」「最新抵达」动态条（仅稿号、队号队名、计数、时间，不公开未入刊原文），值班台同步标注待入册新队；角色卡仍由编辑部审核后正式入册，避免未经核验内容自动公开。
 - 历史公网展示：[AStudio 静态第二期](https://astudio-site-prod.xfyun.cn/artifact/proj_01a28841d0601f98d753/index.html) 是原生生成后的单文件快照，保留作 AStudio 实跑证物，不含实时后台；动态功能以统一云端入口为准。
 - 另：Artifact 发布接口曾返回 `state=ready`，但不提供最终 commit 状态与公网 URL；实际对外的已验证交付是上述网站托管地址，不夸大 Artifact commit 状态。
 - 拆解：Skills 固化编辑流程；OCR/Artifact 等 MCP 可接截图来稿与发布；状态外置 JSON，不依赖未验证的超长上下文。

@@ -40,7 +40,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "2.0"
+VERSION = "2.1"
 ADMIN_COOKIE = "logbook_admin"
 ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
@@ -363,11 +363,11 @@ def get_lan_ip() -> str | None:
     return None
 
 
-def with_nav(html: bytes, admin: bool = False) -> bytes:
+def with_nav(html: bytes, admin: bool = False, live: bool = False) -> bytes:
     """给本地服务返回的每个 HTML 页面注入统一导航脚本；文件本身保持自包含。"""
     marker = b"</body>"
     at = html.lower().rfind(marker)
-    script = (b'\n<script>window.__LOGBOOK_ADMIN__=true;</script>\n' if admin else b'') + b'<script src="/nav.js" defer></script>\n'
+    script = (b'\n<script>window.__LOGBOOK_ADMIN__=true;</script>\n' if admin else b'') + (b'<script src="/live.js" defer></script>\n' if live else b'') + b'<script src="/nav.js" defer></script>\n'
     if at == -1:
         return html + script
     return html[:at] + script + html[at:]
@@ -404,8 +404,8 @@ class Handler(BaseHTTPRequestHandler):
     def _html(self, status: int, text: str) -> None:
         self._send(status, text.encode("utf-8"), "text/html; charset=utf-8")
 
-    def _page(self, data: bytes) -> None:
-        self._send(200, with_nav(data, admin=self._is_admin()), "text/html; charset=utf-8")
+    def _page(self, data: bytes, live: bool = False) -> None:
+        self._send(200, with_nav(data, admin=self._is_admin(), live=live), "text/html; charset=utf-8")
 
     def _redirect(self, location: str) -> None:
         self._send(302, b"", "text/html; charset=utf-8", {"Location": location})
@@ -469,6 +469,26 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             return None
 
+    def _read_edition(self):
+        """读取当前已发布样刊的入册元数据（与静态 H5 放在同一目录的 edition.json）。"""
+        path = getattr(self.server, "edition_path", None)
+        if not path:
+            return None
+        try:
+            obj = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+            if not isinstance(obj, dict) or not isinstance(obj.get("cast"), list):
+                return None
+            return {
+                "issue_no": obj.get("issue_no"),
+                "issue_label": obj.get("issue_label", ""),
+                "theme": obj.get("theme", ""),
+                "date": obj.get("date", ""),
+                "card_count": len(obj["cast"]),
+                "cast": [{"team_id": x.get("team_id"), "team_name": x.get("team_name")} for x in obj["cast"] if isinstance(x, dict)],
+            }
+        except Exception:
+            return None
+
     def do_HEAD(self):
         self.do_GET()
 
@@ -486,7 +506,7 @@ class Handler(BaseHTTPRequestHandler):
                                     "<p>队伍可以先到 <a style='color:#7fe3e0' href='/submit'>投稿台</a> 交稿；主编可以打开本机的 "
                                     "<a style='color:#7fe3e0' href='/desk'>收稿值班台</a>。</p></body>")
                 else:
-                    self._page(html)
+                    self._page(html, live=True)
                 return
             if path in ("/submit", "/submit/"):
                 try:
@@ -553,12 +573,21 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self._send(200, data, "application/javascript; charset=utf-8")
                 return
+            if path == "/live.js":
+                try:
+                    data = (TEMPLATES / "live.js").read_bytes()
+                except OSError:
+                    self._json(404, {"ok": False, "error": "实时稿箱脚本缺失。"})
+                    return
+                self._send(200, data, "application/javascript; charset=utf-8")
+                return
             if path == "/api/health":
                 self._json(200, {"ok": True, "service": "logbook-desk", "version": VERSION})
                 return
             if path == "/api/state":
                 snap = self.server.store.public_state()
                 snap.update(self.server.net_info)
+                snap["edition"] = self._read_edition()
                 self._json(200, snap)
                 return
             if path == "/api/desk":
@@ -566,6 +595,7 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 snap = self.server.store.desk_snapshot()
                 snap.update(self.server.net_info)
+                snap["edition"] = self._read_edition()
                 self._json(200, snap)
                 return
             if path == "/api/qr.png":
@@ -763,6 +793,7 @@ def main() -> int:
     httpd.daemon_threads = True
     httpd.store = store
     httpd.site_path = args.site.resolve()
+    httpd.edition_path = httpd.site_path.with_name("edition.json")
     httpd.day = args.day
     httpd.net_info = net_info
     actual_port = httpd.server_address[1]
@@ -790,7 +821,7 @@ def main() -> int:
     print("=" * 62)
     print("航海日志 · 收稿台已启动")
     if public_url:
-        print("  运行模式：云端 v2.0（管理页需要登录，公开页：样刊/投稿/应援）")
+        print(f"  运行模式：云端 v{VERSION}（管理页需要登录，公开页：样刊/投稿/应援）")
         print(f"  公网总入口：{public_url}/hub")
         print(f"  手机投稿：{public_url}/submit　手机应援：{public_url}/cheer")
         if not args.admin_password and not os.environ.get("LOGBOOK_ADMIN_PASSWORD"):

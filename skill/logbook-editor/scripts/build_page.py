@@ -76,8 +76,21 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(html, encoding="utf-8")
     meta = archive.get("meta", {})
+    # v2.1：与样刊同目录写一份轻量入册元数据，供 desk_server 的实时稿箱识别“新交稿但尚未入册”的队伍。
+    edition = {
+        "issue_no": meta.get("issue_no"),
+        "issue_label": meta.get("issue_label", ""),
+        "theme": meta.get("theme", ""),
+        "date": meta.get("date", ""),
+        "day_label": meta.get("day_label", ""),
+        "strapline": meta.get("strapline", ""),
+        "cast": [{"team_id": c.get("team_id"), "team_name": c.get("team_name")} for c in archive["cast"] if isinstance(c, dict)],
+    }
+    edition_path = args.output.with_name("edition.json")
+    edition_path.write_text(json.dumps(edition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("已生成自包含 H5：")
     print(f"  文件：{args.output}")
+    print(f"  入册元数据：{edition_path}（{len(edition['cast'])} 支已入册）")
     print(f"  期号：第 {meta.get('issue_no', '?')} 期 · {meta.get('issue_label', '')}｜{meta.get('theme', '')}")
     print(f"  角色卡：{len(archive['cast'])} 张｜海洋化身：{len(rolebook['roles'])} 种")
     print(f"  体积：{args.output.stat().st_size:,} 字节（无外部依赖）")
