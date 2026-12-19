@@ -135,6 +135,10 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
 .latest-tag{font-size:9px;font-weight:800;letter-spacing:.07em;color:#186049;background:rgba(52,160,116,.13);border:1px solid rgba(34,132,94,.24);border-radius:999px;padding:1px 7px}
 .cheer-mini{font-size:9px;font-weight:800;letter-spacing:.03em;color:#ffe1a1;background:rgba(242,200,121,.095);border:1px solid rgba(242,200,121,.25);border-radius:999px;padding:1px 6px;white-space:nowrap}
 .pending-mini{font-size:9px;font-weight:800;letter-spacing:.03em;color:#a8f0d0;background:rgba(127,217,163,.1);border:1px solid rgba(127,217,163,.3);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.induct-btn{flex:none;appearance:none;cursor:pointer;padding:6px 11px;border-radius:9px;border:1px solid rgba(255,235,183,.78);background:linear-gradient(140deg,#ffe8b0,#eebd63);color:#102633;font:900 10.5px var(--sans);letter-spacing:.045em;white-space:nowrap;box-shadow:0 6px 16px -8px rgba(242,200,121,.65);transition:transform .18s,filter .18s,opacity .2s}
+.induct-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.induct-btn:disabled{cursor:wait;opacity:.62;transform:none}
+.induct-btn:focus-visible{outline:2px solid #7fe3e0;outline-offset:2px}
 .roster-item.pending-new{flex-wrap:wrap;row-gap:7px}
 .roster-item.pending-new .roster-main{flex:1 1 calc(100% - 58px)}
 .roster-item.pending-new .roster-status{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
@@ -363,10 +367,11 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
         var done = t.submitted_today;
         var pendingNew = done && !published[t.team_id];
         var linkBtn = d.lan_enabled ? '<button class="icon-btn" type="button" data-teamlink="' + esc(t.team_name) + '" title="复制「' + esc(t.team_name) + '」的专属投稿链接（自动预填队名）" aria-label="复制 ' + esc(t.team_name) + ' 的专属投稿链接">🔗</button><button class="icon-btn" type="button" data-teamqr="' + esc(t.team_id) + '" title="显示「' + esc(t.team_name) + '」的专属二维码（预填队名）" aria-label="显示 ' + esc(t.team_name) + ' 的专属二维码"><span style="font-size:8px;font-weight:800;letter-spacing:-.02em">QR</span></button>' : '';
+        var inductBtn = pendingNew ? '<button class="induct-btn" type="button" data-induct="' + esc(t.team_id) + '" data-name="' + esc(t.team_name) + '" title="用离线模板为新队快速生成角色卡，校验后发布下一期">✦ 快速入册</button>' : '';
         return '<div class="roster-item ' + (done ? 'done' : 'waiting') + (pendingNew ? ' pending-new' : '') + '">' +
           '<span class="roster-id">' + esc(t.team_id) + '</span>' +
           '<div class="roster-main"><div class="roster-name">' + esc(t.team_name) + '</div>' + (t.project ? '<div class="roster-project">' + esc(t.project) + '</div>' : '') + '</div>' +
-          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (pendingNew ? '<span class="pending-mini" title="稿件已收到，还没有写进当前已发布样刊">✦ 待入册 · 新队</span>' : '') + (t.cheer_count ? '<span class="cheer-mini">✦ ' + esc(t.cheer_count) + ' 灯</span>' : '') + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + linkBtn +
+          '<div class="roster-status"><span class="pill"><span class="dot' + (done ? '' : ' wait') + '" style="width:5px;height:5px"></span>' + (done ? '已交 ' + t.submission_count + ' 稿' : '待交稿') + '</span>' + (pendingNew ? '<span class="pending-mini" title="稿件已收到，还没有写进当前已发布样刊">✦ 待入册 · 新队</span>' : '') + (t.cheer_count ? '<span class="cheer-mini">✦ ' + esc(t.cheer_count) + ' 灯</span>' : '') + (done && t.last_submission_at ? '<span class="time">最新 ' + esc(fmtHM(t.last_submission_at)) + '</span>' : '') + '</div>' + inductBtn + linkBtn +
           '</div>';
       }).join('');
     }
@@ -442,7 +447,7 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
   }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest ? ev.target.closest('[data-copy],[data-teamlink],[data-teamqr],[data-del],[data-raw],#copyNudge,#entryQrBtn,#qrCopy,#qrClose') : null;
+    var t = ev.target.closest ? ev.target.closest('[data-copy],[data-teamlink],[data-teamqr],[data-induct],[data-del],[data-raw],#copyNudge,#entryQrBtn,#qrCopy,#qrClose') : null;
     if (!t) return;
     if (t.hasAttribute('data-copy')) { copyText(t.getAttribute('data-copy')).then(function () { toast('投稿入口已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中链接复制', true); }); }
     else if (t.hasAttribute('data-teamlink')) { var tname = t.getAttribute('data-teamlink'); var url = desk.share_url + '?team=' + encodeURIComponent(tname); copyText(url).then(function () { toast('已复制「' + tname + '」的专属投稿链接 ✓'); }).catch(function () { toast('复制失败，请手动复制：' + url, true); }); }
@@ -450,6 +455,16 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
     else if (t.id === 'entryQrBtn') { if (!desk || !desk.lan_enabled) { toast('当前只监听本机，先以 --host 0.0.0.0 重启才能手机扫码。', true); return; } openQr('扫一扫，交今天的队志。', '同一 WiFi 下用手机相机扫码，直接打开《航海日志》投稿台。', desk.share_url, 'logbook-qr-entry.png'); }
     else if (t.id === 'qrCopy') { copyText(qrState.url).then(function () { $('qrCopy').textContent = '已复制 ✓'; toast('链接已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中链接', true); }); }
     else if (t.id === 'qrClose') { closeQr(); }
+    else if (t.hasAttribute('data-induct')) {
+      var itid = t.getAttribute('data-induct'), iname = t.getAttribute('data-name') || itid;
+      if (!window.confirm('快速入册 ' + itid + '「' + iname + '」？\n\n会用「离线化身谱 + 确定性模板」为 TA 生成一张完整角色卡，保留所有旧角色，校验后发布新的下一期公网样刊。\n\n• 这是快速模板，不是 AStudio / Spark 大模型创作\n• 新卡的「今日高光」会公开展示该队投稿原文片段，请确认已审核内容并获授权\n• 原有投稿、点灯和已发布旧角色不变；本操作会生成并上线新一期\n\n确定继续？')) return;
+      var origLabel = t.textContent; t.disabled = true; t.textContent = '入册中…';
+      api('/api/editor/quick-induct', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ team_id: itid }) }).then(function (j) {
+        var added = (j.added || []).map(function (x) { return x.team_id + ' → ' + (x.call_sign || x.role_name || '新角色'); }).join('、');
+        toast('✦ ' + (j.issue_label || '新一期') + '已上线：' + added + ' · ' + j.card_count + ' 张角色卡 · ' + j.verified_quotes + ' 条引文逐字通过');
+        return load(true);
+      }).catch(function (err) { toast('快速入册未完成：' + err.message, true); t.disabled = false; t.textContent = origLabel; });
+    }
     else if (t.hasAttribute('data-del')) { var dsid = t.getAttribute('data-del'); var dteam = t.getAttribute('data-team') || ''; if (!window.confirm('确定撤回 ' + dsid + '（' + dteam + '）这份稿件吗？\n\n撤回后会从来稿流水和导出文件中移除，队伍状态可能回到「待交稿」。原文不会彻底删除，可在本机数据文件的 deleted_submissions 中找回。')) return; t.disabled = true; api('/api/submissions/' + encodeURIComponent(dsid), { method: 'DELETE' }).then(function (j) { toast('已撤回 ' + dsid + ' · 可继续收稿或让该队重新提交'); return load(true); }).catch(function (err) { toast('撤回失败：' + err.message, true); t.disabled = false; }); }
     else if (t.hasAttribute('data-raw')) { var sid = t.getAttribute('data-raw'); var sub = (desk.submissions || []).filter(function (x) { return x.submission_id === sid; })[0]; if (sub) { copyText(sub.raw_text).then(function () { toast(sid + ' 原文已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中文字', true); }); } }
     else if (t.id === 'copyNudge' && desk) { var waiting = desk.teams.filter(function (x) { return !x.submitted_today; }); if (!waiting.length) { toast('全员已交稿，不用催啦 🎉'); return; } var msg = '【航海日志 · 催稿】' + waiting.map(function (x) { return x.team_name + '（' + x.team_id + '）'; }).join('、') + ' 还没交今天的队志。点这里投稿：' + desk.share_url + '?team=' + encodeURIComponent(waiting[0].team_name) + '　写清楚今天做了什么、结果如何、明天想攻哪关，就有机会上高光角色卡！'; copyText(msg).then(function () { toast('催稿名单已复制 ✓'); }).catch(function () { toast('复制失败，请手动复制', true); }); }

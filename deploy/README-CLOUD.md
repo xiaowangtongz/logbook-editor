@@ -1,6 +1,8 @@
 # 航海日志 v2.0 · 云端安全部署手册
 
-> **v2.1（2026-12-19）**：已上线实时稿箱，云端版本 2.1；`/opt/logbook/app-v2.0-backup.tar.gz` 为上一版应用备份，`/opt/logbook/site/edition.json` 为第二期入册名单（7张）。实时稿箱只读公开状态，新稿/新队3秒内显示但不公开原文；角色卡仍需正式出刊更新 H5+edition.json。生产数据 `day-01.json` 哈希更新前后一致，未被部署改动。
+> **v2.2（2026-12-19）**：已上线一键快速入册；应用备份 `/opt/logbook/app-v2.1-backup.tar.gz`（前一版 `/opt/logbook/app-v2.0-backup.tar.gz`）。`/opt/logbook/site` 归 `logbook:logbook`（目录 755、文件 644）供独立服务原子发布自己的 `index.html` / `edition.json` / `archive-current.json`；`archive-current.json` 初始为第二期源数据。新一期与旧版备份写入 `/opt/logbook/data/editions/`（`archive-NN.json` 与 `backups/`）。真实 `day-01.json` 不属于发布覆盖对象，哈希保持原样。生产默认仍保留 T09 待入册，等待管理员在值班台确认点击「快速入册」。
+>
+> **v2.1（2026-12-19）**：已上线实时稿箱，云端版本 2.1；`/opt/logbook/site/edition.json` 为第二期入册名单（7张）。实时稿箱只读公开状态，新稿/新队3秒内显示但不公开原文；正式 AI 角色卡仍需 AStudio 出刊更新 H5+edition.json。生产数据 `day-01.json` 哈希更新前后一致，未被部署改动。
 >
 > **已部署状态（2026-12-18）**：统一公网入口 **https://xiao-wang-tz.cn:8443/**，ECS `8.153.206.89`（Ubuntu 22.04，Python 3.10.12）。独立 systemd 服务 `logbook-desk` → `127.0.0.1:18787`；新增 Nginx `sites-available/logbook` 仅监听8443并复用既有证书，旧 `yideng`/`lingxi` 配置未改。ECS 安全组与服务器 UFW 各新增一条 TCP8443 允许规则。管理员口令只保存在本机 `_cloud_secret/admin-password.txt` 与服务器 `/opt/logbook/logbook.env`（600）。下文保留为维护/重建说明。
 

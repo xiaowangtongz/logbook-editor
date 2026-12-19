@@ -26,7 +26,9 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -38,9 +40,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
+from quick_editor import QuickEditorError, quick_induct
+
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "2.1"
+VERSION = "2.2"
 ADMIN_COOKIE = "logbook_admin"
 ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
@@ -489,6 +493,95 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return None
 
+    def _quick_induct_publish(self, payload: dict) -> dict:
+        """管理员一键快速入册：离线模板生成新卡 → 续刊校验 → 构建 H5/edition → 原子发布。"""
+        if not isinstance(payload, dict):
+            raise QuickEditorError("请求格式不正确。")
+        if payload.get("all"):
+            team_ids = None
+        else:
+            raw_ids = payload.get("team_ids")
+            if raw_ids is None and payload.get("team_id"):
+                raw_ids = [payload.get("team_id")]
+            if not isinstance(raw_ids, list) or not raw_ids or not all(isinstance(x, str) and x.strip() for x in raw_ids):
+                raise QuickEditorError("请选择要入册的队伍。")
+            team_ids = [x.strip() for x in raw_ids]
+        source_path = Path(getattr(self.server, "source_archive_path", "") or "")
+        if not str(source_path) or not source_path.is_file():
+            raise QuickEditorError("尚未配置已发布样刊的源数据 archive-current.json，不能自动入册。请先用编辑部流程发布首期。")
+        scripts_dir = Path(__file__).resolve().parent
+        rolebook_path = ROOT / "assets" / "rolebook.json"
+        with self.server.editor_lock:
+            try:
+                prev_archive = json.loads(source_path.read_text(encoding="utf-8-sig"))
+                rolebook = json.loads(rolebook_path.read_text(encoding="utf-8-sig"))
+            except Exception as exc:
+                raise QuickEditorError(f"读取上期样刊或化身谱失败：{exc}") from exc
+            export = self.server.store.export_payload()
+            export["teams_by_id"] = copy.deepcopy(self.server.store.data["teams"])
+            result = quick_induct(prev_archive, export, rolebook, team_ids)
+            new_archive = result["archive"]
+            new_no = int(result["issue_no"])
+            data_dir = self.server.store.data_file.parent
+            editions_dir = data_dir / "editions"
+            editions_dir.mkdir(parents=True, exist_ok=True)
+            work = data_dir / f"editor-work-{secrets.token_hex(6)}"
+            work.mkdir(parents=True, exist_ok=False)
+            try:
+                arc_tmp = work / "archive.json"
+                arc_bytes = (json.dumps(new_archive, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+                arc_tmp.write_bytes(arc_bytes)
+                subs_tmp = work / "submissions.json"
+                subs_tmp.write_text(json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                val = subprocess.run(
+                    [sys.executable, str(scripts_dir / "validate_archive.py"), str(arc_tmp), "--submissions", str(subs_tmp), "--prev", str(source_path)],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40,
+                )
+                val_out = (val.stdout or "") + (val.stderr or "")
+                if val.returncode != 0 or "0 个错误" not in val_out:
+                    tail = " ".join(val_out.strip().splitlines()[-8:])
+                    raise QuickEditorError(f"续刊校验未通过，未发布任何内容：{tail[:500]}")
+                cards_m = re.search(r"角色卡：(\d+) 张", val_out)
+                quotes_m = re.search(r"已核验并通过 (\d+) 条", val_out)
+                warn_m = re.search(r"(\d+) 个提醒", val_out)
+                out_dir = work / "site"
+                out_dir.mkdir()
+                bld = subprocess.run(
+                    [sys.executable, str(scripts_dir / "build_page.py"), str(arc_tmp), "-o", str(out_dir / "index.html")],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40,
+                )
+                if bld.returncode != 0 or not (out_dir / "index.html").is_file() or not (out_dir / "edition.json").is_file():
+                    raise QuickEditorError("构建新一期 H5 失败，未发布任何内容。" + ((bld.stderr or "")[:200]))
+                index_bytes = (out_dir / "index.html").read_bytes()
+                edition_bytes = (out_dir / "edition.json").read_bytes()
+                # 留存新数据与旧线上文件备份（都在我们自己的数据目录内）。
+                (editions_dir / f"archive-{new_no:02d}.json").write_bytes(arc_bytes)
+                backup_dir = editions_dir / "backups"
+                backup_dir.mkdir(exist_ok=True)
+                prev_no = int(prev_archive.get("meta", {}).get("issue_no", 0))
+                site_file = Path(self.server.site_path)
+                edition_file = Path(self.server.edition_path)
+                for src, label in [(site_file, f"issue{prev_no:02d}-index.html"), (edition_file, f"issue{prev_no:02d}-edition.json"), (source_path, f"issue{prev_no:02d}-archive.json")]:
+                    if src.is_file():
+                        shutil.copy2(src, backup_dir / label)
+                # 同目录原子替换；edition.json 由 build_page 自动生成，入册名单与 H5 同步。
+                for target, data in [(edition_file, edition_bytes), (site_file, index_bytes), (source_path, arc_bytes)]:
+                    tmp = target.with_name(target.name + ".publish-tmp")
+                    tmp.write_bytes(data)
+                    try:
+                        os.chmod(tmp, 0o644)
+                    except OSError:
+                        pass
+                    os.replace(tmp, target)
+                return {
+                    "ok": True, "mode": "quick_template", "issue_no": new_no, "issue_label": result["issue_label"],
+                    "added": result["added"], "team_name": result["added"][0]["team_name"], "card_count": int(cards_m.group(1)) if cards_m else len(new_archive["cast"]),
+                    "verified_quotes": int(quotes_m.group(1)) if quotes_m else 0, "warnings": int(warn_m.group(1)) if warn_m else 0,
+                    "archive": str(editions_dir / f"archive-{new_no:02d}.json"),
+                }
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+
     def do_HEAD(self):
         self.do_GET()
 
@@ -688,6 +781,12 @@ class Handler(BaseHTTPRequestHandler):
                     self.server.sessions.pop(token, None)
                 self._json(200, {"ok": True, "admin": False}, {"Set-Cookie": self._session_cookie("", 0)})
                 return
+            if path == "/api/editor/quick-induct":
+                if self._require_admin_api():
+                    return
+                result = self._quick_induct_publish(payload)
+                self._json(200, result)
+                return
             if path == "/api/cheer":
                 result = self.server.store.add_cheer(payload)
                 self._json(201, {"ok": True, **result})
@@ -701,6 +800,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"ok": False, "error": "没有这个接口。"})
         except DeskError as exc:
             self._json(400, {"ok": False, "field": exc.field, "error": exc.message})
+        except QuickEditorError as exc:
+            self._json(400, {"ok": False, "error": str(exc)})
         except Exception:
             traceback.print_exc()
             self._json(500, {"ok": False, "error": "收稿台内部错误，请查看终端日志。"})
@@ -746,6 +847,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8787, help="端口，默认 8787")
     parser.add_argument("--public-url", default=None, help="v2.0 云端模式：公网基址，如 https://logbook.example.com（启用管理员登录，二维码使用此地址）")
     parser.add_argument("--admin-password", default=None, help="云端管理员口令；也可用环境变量 LOGBOOK_ADMIN_PASSWORD，避免出现在命令历史中")
+    parser.add_argument("--source-archive", type=Path, default=None, help="v2.2 快速入册：当前已发布样刊的 archive JSON；默认取 --site 同目录的 archive-current.json")
     args = parser.parse_args()
 
     if not DAY_RE.match(args.day):
@@ -794,6 +896,8 @@ def main() -> int:
     httpd.store = store
     httpd.site_path = args.site.resolve()
     httpd.edition_path = httpd.site_path.with_name("edition.json")
+    httpd.source_archive_path = args.source_archive.resolve() if args.source_archive else httpd.site_path.with_name("archive-current.json")
+    httpd.editor_lock = threading.Lock()
     httpd.day = args.day
     httpd.net_info = net_info
     actual_port = httpd.server_address[1]
