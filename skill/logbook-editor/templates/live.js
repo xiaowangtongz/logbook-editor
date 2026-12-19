@@ -27,6 +27,9 @@
     '.lbin-edition .lbin-stamp{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-serif);font-weight:900;font-size:13px;color:#ffe2a1;letter-spacing:.07em;}',
     '.lbin-edition .lbin-ed-theme{color:#a9c3c2;font-style:normal;}',
     '.lbin-edition .lbin-ed-count{margin-left:auto;color:#9edcb8;font-weight:700;white-space:nowrap;}',
+    '.lbin-quality{display:flex;align-items:center;gap:6px;flex-basis:100%;margin-top:1px;padding-top:7px;border-top:1px dashed rgba(127,227,224,.15);font-family:var(--font-sans);font-size:10px;line-height:1.7;color:#9fdccf;letter-spacing:.03em;}',
+    '.lbin-quality[hidden]{display:none;}',
+    '.lbin-quality .lbin-tick{flex:none;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(127,227,224,.13);border:1px solid rgba(127,227,224,.32);color:#9df0de;font-family:var(--font-mono,Consolas,monospace);font-size:9px;font-weight:900;}',
     '.lbin-blockhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:20px 0 9px;}',
     '.lbin-blockhead h3{margin:0;font-family:var(--font-serif);font-weight:900;font-size:16px;letter-spacing:.09em;color:#f8e8bf;}',
     '.lbin-blockhead .lbin-blockhint{font-family:var(--font-sans);font-size:10px;letter-spacing:.04em;color:#7fa1a4;}',
@@ -72,7 +75,7 @@
     '<h2 class="lbin-title" id="lbinTitle">新入港的船，先在这里亮个相。</h2>' +
     '<p class="lbin-sub">稿子已经收到，角色卡要等编辑部正式出刊才入册。这里先让每一支新队被看见——只同步回执信息，不公开未入刊原文。</p></div>' +
     '<div class="lbin-stats" role="group" aria-label="实时收稿概况"><div class="lbin-stat"><b data-lbin="teams">–</b><span>已报名队伍</span></div><div class="lbin-stat"><b data-lbin="submitted">–</b><span>已交稿队伍</span></div><div class="lbin-stat"><b data-lbin="subs">–</b><span>已收稿件</span></div></div></div>' +
-    '<div class="lbin-edition"><span class="lbin-stamp">◈ 此刻在刊</span><b data-lbin="edition">—</b><em class="lbin-ed-theme" data-lbin="theme"></em><span class="lbin-ed-count" data-lbin="edcount"></span></div>' +
+    '<div class="lbin-edition"><span class="lbin-stamp">◈ 此刻在刊</span><b data-lbin="edition">—</b><em class="lbin-ed-theme" data-lbin="theme"></em><span class="lbin-ed-count" data-lbin="edcount"></span><span class="lbin-quality" data-lbin="quality" hidden></span></div>' +
     '<div class="lbin-blockhead"><h3>待入册的新面孔</h3><span class="lbin-blockhint">稿件已到，角色卡还在路上</span><span class="lbin-countchip" data-lbin="pendingCount">—</span></div><div class="lbin-pending" data-lbin="pending" aria-live="polite"></div>' +
     '<div class="lbin-blockhead"><h3>最新抵达的稿件</h3><span class="lbin-blockhint">只显示稿号、队伍与抵达时间</span></div><div class="lbin-arrivals" data-lbin="arrivals" aria-live="polite"></div>' +
     '<div class="lbin-foot"><span class="lbin-updated">同步状态：<b data-lbin="updated">正在连接收稿台…</b></span><span>收稿台实时公开数据 · 未入刊稿件不会在此公开原文</span></div></div>';
@@ -108,6 +111,13 @@
     if (ed) {
       var num = Number(ed.issue_no); q('edition').textContent = (isFinite(num) && num > 0 ? '第 ' + pad(num) + ' 期 · ' : '') + (ed.issue_label || ''); q('theme').textContent = ed.theme ? '「' + ed.theme + '」' : ''; q('edcount').textContent = '本期已入册 ' + (ed.card_count || 0) + ' 张角色卡';
     } else { q('edition').textContent = '样刊已发布'; q('theme').textContent = ''; q('edcount').textContent = ''; }
+    var qbox = q('quality'); qbox.textContent = '';
+    if (ed && ed.quality && Number(ed.quality.cards) > 0) {
+      var aq = el('span', 'lbin-tick', '✓');
+      qbox.appendChild(aq);
+      qbox.appendChild(el('span', '', '出刊质检：' + Number(ed.quality.cards) + ' 张角色卡 · ' + Number(ed.quality.verified_quotes || 0) + ' 条高光引语逐字通过 · ' + Number(ed.quality.errors || 0) + ' 错误 / ' + Number(ed.quality.warnings || 0) + ' 提醒 · ' + (ed.quality.editorial_engine || '编辑部出刊')));
+      qbox.hidden = false;
+    } else { qbox.hidden = true; }
     var pending = teams.filter(function (t) { return Number(t.submission_count || 0) > 0 && !pub[t.team_id]; });
     var pc = q('pendingCount'); pc.textContent = pending.length ? ('待入册 ' + pending.length + ' 支') : (ed ? '全部已入册' : '等待编辑部入册');
     var box = q('pending'); box.innerHTML = '';

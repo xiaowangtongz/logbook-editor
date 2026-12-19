@@ -44,7 +44,7 @@ from quick_editor import QuickEditorError, quick_induct
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "2.2"
+VERSION = "2.3"
 ADMIN_COOKIE = "logbook_admin"
 ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
@@ -482,7 +482,7 @@ class Handler(BaseHTTPRequestHandler):
             obj = json.loads(Path(path).read_text(encoding="utf-8-sig"))
             if not isinstance(obj, dict) or not isinstance(obj.get("cast"), list):
                 return None
-            return {
+            result = {
                 "issue_no": obj.get("issue_no"),
                 "issue_label": obj.get("issue_label", ""),
                 "theme": obj.get("theme", ""),
@@ -490,6 +490,14 @@ class Handler(BaseHTTPRequestHandler):
                 "card_count": len(obj["cast"]),
                 "cast": [{"team_id": x.get("team_id"), "team_name": x.get("team_name")} for x in obj["cast"] if isinstance(x, dict)],
             }
+            # v2.3：可选的出刊质检清单（由真实校验器结果写入，与当前期号不匹配则忽略）。
+            try:
+                quality = json.loads(Path(path).with_name("quality.json").read_text(encoding="utf-8-sig"))
+                if isinstance(quality, dict) and quality.get("issue_no") == result["issue_no"]:
+                    result["quality"] = {k: quality.get(k) for k in ("issue_no", "issue_label", "editorial_engine", "engine_kind", "cards", "verified_quotes", "errors", "warnings", "verified_at") if k in quality}
+            except Exception:
+                pass
+            return result
         except Exception:
             return None
 
@@ -554,6 +562,15 @@ class Handler(BaseHTTPRequestHandler):
                     raise QuickEditorError("构建新一期 H5 失败，未发布任何内容。" + ((bld.stderr or "")[:200]))
                 index_bytes = (out_dir / "index.html").read_bytes()
                 edition_bytes = (out_dir / "edition.json").read_bytes()
+                quality_obj = {
+                    "issue_no": new_no, "issue_label": result["issue_label"],
+                    "editorial_engine": "离线模板 quick_template_v1（非大模型）", "engine_kind": "quick_template",
+                    "cards": int(cards_m.group(1)) if cards_m else len(new_archive["cast"]),
+                    "verified_quotes": int(quotes_m.group(1)) if quotes_m else 0,
+                    "errors": 0, "warnings": int(warn_m.group(1)) if warn_m else 0,
+                    "verified_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                }
+                quality_bytes = (json.dumps(quality_obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
                 # 留存新数据与旧线上文件备份（都在我们自己的数据目录内）。
                 (editions_dir / f"archive-{new_no:02d}.json").write_bytes(arc_bytes)
                 backup_dir = editions_dir / "backups"
@@ -561,11 +578,12 @@ class Handler(BaseHTTPRequestHandler):
                 prev_no = int(prev_archive.get("meta", {}).get("issue_no", 0))
                 site_file = Path(self.server.site_path)
                 edition_file = Path(self.server.edition_path)
-                for src, label in [(site_file, f"issue{prev_no:02d}-index.html"), (edition_file, f"issue{prev_no:02d}-edition.json"), (source_path, f"issue{prev_no:02d}-archive.json")]:
+                quality_file = edition_file.with_name("quality.json")
+                for src, label in [(site_file, f"issue{prev_no:02d}-index.html"), (edition_file, f"issue{prev_no:02d}-edition.json"), (quality_file, f"issue{prev_no:02d}-quality.json"), (source_path, f"issue{prev_no:02d}-archive.json")]:
                     if src.is_file():
                         shutil.copy2(src, backup_dir / label)
                 # 同目录原子替换；edition.json 由 build_page 自动生成，入册名单与 H5 同步。
-                for target, data in [(edition_file, edition_bytes), (site_file, index_bytes), (source_path, arc_bytes)]:
+                for target, data in [(edition_file, edition_bytes), (quality_file, quality_bytes), (site_file, index_bytes), (source_path, arc_bytes)]:
                     tmp = target.with_name(target.name + ".publish-tmp")
                     tmp.write_bytes(data)
                     try:
@@ -577,6 +595,7 @@ class Handler(BaseHTTPRequestHandler):
                     "ok": True, "mode": "quick_template", "issue_no": new_no, "issue_label": result["issue_label"],
                     "added": result["added"], "team_name": result["added"][0]["team_name"], "card_count": int(cards_m.group(1)) if cards_m else len(new_archive["cast"]),
                     "verified_quotes": int(quotes_m.group(1)) if quotes_m else 0, "warnings": int(warn_m.group(1)) if warn_m else 0,
+                    "editorial_engine": quality_obj["editorial_engine"],
                     "archive": str(editions_dir / f"archive-{new_no:02d}.json"),
                 }
             finally:

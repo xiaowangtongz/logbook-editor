@@ -262,6 +262,7 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
       <div class="panel-head">
         <div class="panel-title"><h2 id="feedTitle">来稿流水</h2><span class="count-badge" id="feedCount">0 份</span></div>
         <div class="hero-actions">
+          <button class="btn small" id="copyReport" type="button" title="生成不含投稿原文的今日战报，一键复制到群里或复盘文档">▤ 复制今日战报</button>
           <button class="btn small gold" id="exportBtn" type="button">⇩ 导出 submissions.json</button>
         </div>
       </div>
@@ -420,6 +421,49 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
     }).join('');
   }
 
+  function buildReport(d) {
+    var e = d.event || {}, st = d.stats || {}, teams = (d.teams || []).slice(), ed = d.edition || null, subs = d.submissions || [];
+    var now = new Date();
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    var clock = p2(now.getHours()) + ':' + p2(now.getMinutes());
+    var pct = st.teams ? Math.round((st.submitted_teams || 0) / st.teams * 100) : 0;
+    var lines = [];
+    lines.push('【航海日志 · 今日战报】');
+    lines.push([e.name, e.day_label, e.date].filter(Boolean).join(' · ') || 'HACKFLOWS S1 · 48H 群像连载');
+    lines.push('截至 ' + clock + '｜数据来自云端收稿台（不含未入刊原文）');
+    lines.push('');
+    lines.push('✦ 今日收稿');
+    lines.push('已报名 ' + (st.teams || 0) + ' 支｜已交稿 ' + (st.submitted_teams || 0) + ' 支｜待交稿 ' + (st.waiting_teams || 0) + ' 支｜收到 ' + (st.submissions || 0) + ' 份稿件');
+    lines.push('交稿覆盖率 ' + pct + '%，已点亮 ' + (d.cheer_total || 0) + ' 盏应援灯。');
+    var waiting = teams.filter(function (t) { return !t.submitted_today; });
+    if (waiting.length) lines.push('待催稿：' + waiting.map(function (t) { return t.team_id + '「' + t.team_name + '」'; }).join('、'));
+    if (ed) {
+      lines.push('');
+      lines.push('◈ 此刻在刊：第 ' + String(ed.issue_no || 0).padStart(2, '0') + ' 期 · ' + (ed.issue_label || '') + '「' + (ed.theme || '') + '」');
+      lines.push('已入册 ' + (ed.card_count || 0) + ' 张角色卡｜' + (ed.cast || []).map(function (c) { return c.team_id + ' ' + c.team_name; }).join('、'));
+      if (ed.quality) lines.push('出刊质检：' + (ed.quality.cards || ed.card_count) + ' 张角色卡、' + (ed.quality.verified_quotes || 0) + ' 条高光引语逐字通过；' + (ed.quality.errors || 0) + ' 错误 / ' + (ed.quality.warnings || 0) + ' 提醒。引擎：' + (ed.quality.editorial_engine || '编辑部出刊'));
+    }
+    var ranked = teams.filter(function (t) { return Number(t.cheer_count || 0) > 0; }).sort(function (a, b) { return Number(b.cheer_count || 0) - Number(a.cheer_count || 0) || String(a.team_id).localeCompare(String(b.team_id)); }).slice(0, 3);
+    if (ranked.length) {
+      lines.push('');
+      lines.push('✦ 人气灯塔榜');
+      ranked.forEach(function (t, i) { lines.push((i + 1) + '. ' + t.team_id + '「' + t.team_name + '」' + t.cheer_count + ' 盏'); });
+    }
+    if (subs.length) {
+      lines.push('');
+      lines.push('✦ 最新来稿回执');
+      subs.slice(0, 5).forEach(function (s) { lines.push('· ' + s.submission_id + '｜' + s.team_id + ' ' + s.team_name + '｜' + fmtFull(s.received_at)); });
+    }
+    var base = String(d.lan_url || '').replace(/\/+$/, '');
+    if (base) {
+      lines.push('');
+      lines.push('看完整样刊：' + base + '/');
+      lines.push('手机投稿：' + (d.share_url || base + '/submit'));
+    }
+    lines.push('—— 《航海日志》编辑部 · 让每一支队伍被看见，让每一句高光有据可查');
+    return lines.join('\n');
+  }
+
   function render(d) {
     desk = d;
     var e = d.event || {}; var st = d.stats || {};
@@ -447,9 +491,10 @@ h1{margin:9px 0 0;font-family:var(--serif);font-weight:900;font-size:clamp(32px,
   }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest ? ev.target.closest('[data-copy],[data-teamlink],[data-teamqr],[data-induct],[data-del],[data-raw],#copyNudge,#entryQrBtn,#qrCopy,#qrClose') : null;
+    var t = ev.target.closest ? ev.target.closest('[data-copy],[data-teamlink],[data-teamqr],[data-induct],[data-del],[data-raw],#copyReport,#copyNudge,#entryQrBtn,#qrCopy,#qrClose') : null;
     if (!t) return;
     if (t.hasAttribute('data-copy')) { copyText(t.getAttribute('data-copy')).then(function () { toast('投稿入口已复制 ✓'); }).catch(function () { toast('复制失败，请手动选中链接复制', true); }); }
+    else if (t.id === 'copyReport') { if (!desk) { toast('数据还没加载好，请稍后再试', true); return; } var report = buildReport(desk); copyText(report).then(function () { toast('今日战报已复制 ✓ 可直接发群或留作复盘（不含原文）'); }).catch(function () { window.prompt('复制失败，请手动选中下面文字复制：', report); }); }
     else if (t.hasAttribute('data-teamlink')) { var tname = t.getAttribute('data-teamlink'); var url = desk.share_url + '?team=' + encodeURIComponent(tname); copyText(url).then(function () { toast('已复制「' + tname + '」的专属投稿链接 ✓'); }).catch(function () { toast('复制失败，请手动复制：' + url, true); }); }
     else if (t.hasAttribute('data-teamqr')) { var qid = t.getAttribute('data-teamqr'); var qt = (desk.teams || []).filter(function (x) { return x.team_id === qid; })[0]; if (qt) openQr('扫码交稿 · ' + qt.team_name, '已自动预填队名「' + qt.team_name + '」（' + qt.team_id + '）。把这页给队伍看，或把链接/二维码单发给 TA 催稿。', desk.share_url + '?team=' + encodeURIComponent(qt.team_name), 'logbook-qr-' + qt.team_id + '.png'); }
     else if (t.id === 'entryQrBtn') { if (!desk || !desk.lan_enabled) { toast('当前只监听本机，先以 --host 0.0.0.0 重启才能手机扫码。', true); return; } openQr('扫一扫，交今天的队志。', '同一 WiFi 下用手机相机扫码，直接打开《航海日志》投稿台。', desk.share_url, 'logbook-qr-entry.png'); }
