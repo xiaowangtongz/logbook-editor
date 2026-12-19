@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="-1024 -1024 2048 2048">
+  <title>航海日志 · 千帆竞发 双帆圆徽</title>
+  <desc>Deep-sea medallion with gold and teal sails, flowing waves and orbital rings. Transparent background primary mark.</desc>
+  <defs>
+    <radialGradient id="disk" cx="34%" cy="27%" r="88%">
+      <stop offset="0" stop-color="#2A7180"/><stop offset=".42" stop-color="#12495B"/><stop offset=".86" stop-color="#082331"/><stop offset="1" stop-color="#051824"/>
+    </radialGradient>
+    <linearGradient id="rimGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF2BF"/><stop offset=".45" stop-color="#EFCB7B"/><stop offset="1" stop-color="#C9984E"/>
+    </linearGradient>
+    <linearGradient id="ringGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF0BC"/><stop offset=".55" stop-color="#F2CC83"/><stop offset="1" stop-color="#9EDDD7"/>
+    </linearGradient>
+    <linearGradient id="arcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C6"/><stop offset="1" stop-color="#F3C56F"/></linearGradient>
+    <linearGradient id="arcMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C5FFF5"/><stop offset="1" stop-color="#5CD9D6"/></linearGradient>
+    <linearGradient id="mastGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B7"/><stop offset=".55" stop-color="#F5D285"/><stop offset="1" stop-color="#D7A459"/></linearGradient>
+    <linearGradient id="sailGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF0B5"/><stop offset=".42" stop-color="#F8D385"/><stop offset=".8" stop-color="#EBB966"/><stop offset="1" stop-color="#D99A4D"/>
+    </linearGradient>
+    <linearGradient id="sailTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C1FCF2"/><stop offset=".34" stop-color="#80E6DE"/><stop offset=".75" stop-color="#40BAC8"/><stop offset="1" stop-color="#2195AF"/>
+    </linearGradient>
+    <linearGradient id="waveCurrent" x1="-438" y1="310" x2="190" y2="325" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9FF4EC"/><stop offset=".46" stop-color="#72DFE0"/><stop offset=".62" stop-color="#EAC980"/><stop offset="1" stop-color="#F2D191"/>
+    </linearGradient>
+    <filter id="emblemShadow" x="-45%" y="-45%" width="190%" height="190%">
+      <feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#020C14" flood-opacity=".55"/>
+    </filter>
+  </defs>
+  <g id="emblem" aria-label="航海日志 · 千帆竞发·双帆圆徽">
+    <!-- outer orbit rings: shared sea / archive memory -->
+    <circle r="884" fill="none" stroke="url(#ringGold)" stroke-opacity=".38" stroke-width="7"/>
+    <circle r="818" fill="none" stroke="#8DEBE8" stroke-opacity=".42" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 27"/>
+    <circle r="762" fill="none" stroke="#FFF0D1" stroke-opacity=".15" stroke-width="3"/>
+    <path d="M183.79 -864.68 A884 884 0 0 1 864.68 -183.79" fill="none" stroke="url(#arcGold)" stroke-width="17" stroke-linecap="round"/>
+    <path d="M696.60 544.24 A884 884 0 0 1 468.45 749.67" fill="none" stroke="url(#arcMint)" stroke-width="12" stroke-linecap="round" opacity=".95"/>
+    <path d="M-758.44 306.43 A818 818 0 0 1 -817.50 28.55" fill="none" stroke="#F5D88F" stroke-width="6" stroke-linecap="round" opacity=".38"/>
+    <!-- deep-sea medallion -->
+    <circle r="660" fill="url(#disk)" stroke="url(#rimGold)" stroke-width="10" filter="url(#emblemShadow)"/>
+    <circle r="640" fill="none" stroke="#FFF6DE" stroke-opacity=".075" stroke-width="3"/>
+    <circle r="684" fill="none" stroke="#7FE3E0" stroke-opacity=".11" stroke-width="4"/>
+    <!-- two sails: each sail carries its own wind -->
+    <path d="M0 -360 L0 226" stroke="url(#mastGold)" stroke-width="23" stroke-linecap="round"/>
+    <path d="M-36 -339 L-430 190 L-36 190 Z" fill="url(#sailGold)"/>
+    <path d="M36 -280 L406 190 L36 190 Z" fill="url(#sailTeal)"/>
+    <!-- luminous edges on sails -->
+    <path d="M-35 -333 L-35 185" stroke="#FFF3C8" stroke-opacity=".34" stroke-width="3"/>
+    <path d="M38 -270 L38 185" stroke="#D4FFF7" stroke-opacity=".39" stroke-width="3"/>
+    <!-- waves: one current running gold through mint -->
+    <path d="M-438 310 C-350 260 -266 262 -168 314 C-92 354 -6 363 76 320 C113 300 146 290 190 302" fill="none" stroke="url(#waveCurrent)" stroke-width="20" stroke-linecap="round"/>
+    <path d="M-234 391 C-164 352 -93 351 -24 389 C52 430 147 431 244 376" fill="none" stroke="#EFCB83" stroke-opacity=".62" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-378 360 C-349 366 -316 364 -284 350" fill="none" stroke="#A7F4EE" stroke-opacity=".78" stroke-width="6" stroke-linecap="round"/>
+    <!-- original sparkle motif, restrained -->
+    <path d="M-614 -570 Q-614 -545 -589 -545 Q-614 -545 -614 -520 Q-614 -545 -639 -545 Q-614 -545 -614 -570 Z" fill="#FFE29A" opacity="0.94"/>
+    <path d="M650 413 Q650 431 668 431 Q650 431 650 449 Q650 431 632 431 Q650 431 650 413 Z" fill="#9FE9E2" opacity="0.9"/>
+    <path d="M-263 535 Q-263 545 -253 545 Q-263 545 -263 555 Q-263 545 -273 545 Q-263 545 -263 535 Z" fill="#F9D58B" opacity="0.72"/>
+  </g> 
+</svg>
