@@ -14,15 +14,18 @@
     { href: '/show', title: '投屏展示', desc: '大屏二维码 · 实时数据 · 人气灯塔榜' },
     { href: '/cheer', title: '应援墙', desc: '为喜欢的队伍点一盏灯' },
     { href: '/submit', title: '手机投稿页', desc: '输入队名 · 现场自动归队或报名' },
-    { href: '/', title: '今日样刊', desc: '角色卡图鉴 · 大屏巡游 · 再投一稿' }
+    { href: '/', title: '今日样刊', desc: '角色卡图鉴 · 大屏巡游 · 再投一稿' },
+    { href: '/archive', title: '航海档案室', desc: '三期时间线 · 往期原件 · 跨期角色名册', tag: '新' }
   ];
   var guestItems = [
     { href: '/submit', title: '写今日队志', desc: '输入队名，写下今天真实做了什么' },
     { href: '/cheer', title: '点亮灯塔', desc: '为喜欢的队伍应援，一人一队一盏' },
-    { href: '/', title: '看今日样刊', desc: '看看各队变成了哪片海' }
+    { href: '/', title: '看今日样刊', desc: '看看各队变成了哪片海' },
+    { href: '/archive', title: '航海档案室', desc: '翻往期样刊 · 找陪你出航的化身', tag: '新' }
   ];
   var items = adminView ? organizerItems : guestItems;
-  var pageName = { '/hub': '工作台总览', '/desk': '收稿值班台', '/show': '投屏展示', '/cheer': '应援墙', '/submit': '手机投稿页', '/': '今日样刊' }[here] || '';
+  var archiveView = here === '/archive' || here.indexOf('/archive/') === 0;
+  var pageName = { '/hub': '工作台总览', '/desk': '收稿值班台', '/show': '投屏展示', '/cheer': '应援墙', '/submit': '手机投稿页', '/': '今日样刊', '/archive': '航海档案室' }[here] || (archiveView ? '航海档案室 · 往期回看' : '');
   var projector = here === '/show';
 
   function icon(name) {
@@ -41,7 +44,7 @@
   host.setAttribute('data-logbook-nav', adminView ? 'organizer' : 'guest');
   var shadow = host.attachShadow({ mode: 'open' });
   var navHtml = items.map(function (it, idx) {
-    var active = here === it.href;
+    var active = here === it.href || (it.href === '/archive' && archiveView);
     return '<a class="lb-item' + (active ? ' active' : '') + '" href="' + it.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
       '<span class="lb-num">' + ('0' + (idx + 1)).slice(-2) + '</span>' +
       '<span class="lb-copy"><span class="lb-title">' + it.title + '</span><span class="lb-desc">' + it.desc + '</span></span>' +

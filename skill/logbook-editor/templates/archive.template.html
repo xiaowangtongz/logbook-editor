@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>航海档案室 · 航海日志</title>
+<style>
+:root{--ink:#081c29;--deep:#0b2a3b;--sea:#123e4f;--gold:#f2c879;--gold2:#ffe6a8;--cream:#f8f0dc;--mint:#7fe3e0;--sage:#9ddcb5;--dim:#8faeb0;--line:rgba(255,255,255,.09);--serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong","SimSun",serif;--sans:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 60% 46% at 78% 2%,rgba(61,149,161,.24),transparent 62%),radial-gradient(ellipse 48% 35% at 3% 27%,rgba(242,200,121,.08),transparent 70%),linear-gradient(168deg,#0b2939 0%,#071c29 42%,#061722 100%);color:#e6e5d8;font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(circle at 12% 15%,rgba(255,240,200,.55) 0 1px,transparent 1.7px),radial-gradient(circle at 81% 18%,rgba(160,238,235,.55) 0 1px,transparent 1.8px),radial-gradient(circle at 68% 64%,rgba(255,235,190,.38) 0 1px,transparent 1.6px),radial-gradient(circle at 23% 77%,rgba(160,238,235,.3) 0 1px,transparent 1.6px);background-size:223px 217px,307px 283px,191px 251px,269px 239px}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{color:inherit}
+.arc-wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 clamp(18px,4vw,42px)}
+.arc-top{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:26px 0 15px;border-bottom:1px solid rgba(242,200,121,.19);font-family:var(--mono);font-size:10px;letter-spacing:.19em;color:#8eaeb0}
+.arc-top b{color:#d9d5bd;font-weight:700}
+.arc-brand{display:inline-flex;align-items:center;gap:8px}.arc-brand i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.hero{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(300px,.83fr);gap:34px;align-items:center;padding:clamp(42px,6vw,82px) 0 clamp(34px,4vw,54px)}
+.kicker{margin:0 0 13px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.29em;color:var(--gold)}
+.hero h1{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(43px,6.1vw,78px);line-height:1.17;letter-spacing:.045em;color:#fff0d2;text-shadow:0 6px 28px rgba(0,0,0,.32)}
+.hero h1 em{font-style:normal;color:transparent;background:linear-gradient(105deg,#ffedbd 8%,#f2c879 45%,#82dcd9 108%);-webkit-background-clip:text;background-clip:text}
+.hero-lead{max-width:620px;margin:22px 0 0;font-size:14.5px;line-height:2;letter-spacing:.035em;color:#a8c1c2}
+.hero-lead b{color:#e8ddc4;font-weight:600}
+.hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:29px}
+.arc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 20px;border-radius:999px;border:1px solid transparent;cursor:pointer;font-size:12.5px;font-weight:800;letter-spacing:.07em;transition:transform .2s,filter .2s,border-color .2s,background .2s}
+.arc-btn:hover{transform:translateY(-2px)}
+.arc-btn.gold{color:#132733;background:linear-gradient(135deg,#ffedb8,#f2c879 62%,#e3af5e);box-shadow:0 14px 30px -17px rgba(242,200,121,.8)}
+.arc-btn.ghost{color:#c9e1dd;border-color:rgba(127,227,224,.3);background:rgba(127,227,224,.055)}
+.arc-btn:focus-visible,.filter:focus-visible,.searchbox input:focus-visible,.crew-link:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.hero-side{display:flex;justify-content:center;align-items:center;min-height:340px;position:relative}
+.seal{position:relative;width:min(330px,74vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.seal::before{content:"";position:absolute;inset:-11%;border-radius:50%;background:radial-gradient(circle,rgba(127,227,224,.14),rgba(127,227,224,.03) 45%,transparent 69%);filter:blur(5px)}
+.seal-ring{position:absolute;border-radius:50%;border:1px solid rgba(242,200,121,.24)}
+.seal-ring.r1{inset:0;border-color:rgba(242,200,121,.34);box-shadow:0 0 0 9px rgba(242,200,121,.03),0 30px 70px -34px #000 inset}
+.seal-ring.r2{inset:9%;border-style:dashed;border-color:rgba(127,227,224,.3);animation:arcSpin 54s linear infinite}
+.seal-ring.r3{inset:19%;border-color:rgba(255,255,255,.11)}
+.seal::after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid transparent;border-top-color:rgba(255,229,169,.78);border-right-color:rgba(255,229,169,.17);transform:rotate(-26deg);filter:drop-shadow(0 0 5px rgba(255,229,169,.4))}
+.seal-core{position:relative;z-index:2;width:56%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 36% 27%,#215e6e 0%,#0e3447 45%,#071d2b 86%);border:1px solid rgba(242,200,121,.44);box-shadow:0 0 0 7px rgba(5,24,36,.52),0 20px 38px -15px rgba(0,0,0,.8),0 0 42px -10px rgba(127,227,224,.28)}
+.seal-core small{font-family:var(--mono);font-size:8.5px;letter-spacing:.29em;color:#f2c879;font-weight:700}
+.seal-core strong{font-family:var(--serif);font-weight:900;font-size:74px;line-height:1.2;color:#ffedb5;text-shadow:0 4px 18px rgba(0,0,0,.4)}
+.seal-core span{font-family:var(--serif);font-size:12px;letter-spacing:.26em;color:#c4ded6;margin-top:-2px}
+.seal-star{position:absolute;color:var(--gold);font-size:15px;text-shadow:0 0 13px rgba(242,200,121,.8)}
+.seal-star.s1{top:7%;left:31%}.seal-star.s2{bottom:15%;right:13%;color:var(--mint);font-size:11px}.seal-star.s3{bottom:9%;left:20%;font-size:9px;color:#fff0d2}
+@keyframes arcSpin{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.stat{position:relative;overflow:hidden;padding:19px 18px 16px;border-radius:17px;border:1px solid var(--line);background:linear-gradient(150deg,rgba(255,255,255,.065),rgba(255,255,255,.022));box-shadow:0 22px 44px -32px #000}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--a,var(--gold));opacity:.8}
+.stat-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.17em;color:#85a6a8}
+.stat-top span:last-child{color:var(--a,var(--gold));font-size:12px;letter-spacing:0}
+.stat b{display:block;margin-top:8px;font-family:var(--serif);font-size:clamp(31px,3.3vw,44px);font-weight:900;line-height:1.1;color:#fff0d4;font-variant-numeric:tabular-nums}
+.stat b small{font-family:var(--sans);font-size:12px;font-weight:600;color:#a7c3be;margin-left:4px;letter-spacing:.03em}
+.stat p{margin:8px 0 0;font-size:11px;line-height:1.6;color:#91afb0;letter-spacing:.03em}
+.hero-foot{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;color:#8facad;font-size:10.5px;letter-spacing:.05em;padding-bottom:20px}
+.hero-foot b{color:#d9d8c1;font-weight:600}.hero-foot i{color:#f2c879;font-style:normal}
+.section{padding:clamp(50px,6.4vw,82px) 0 0}
+.sec-head{max-width:820px;margin:0 auto clamp(28px,3.5vw,42px);text-align:center}
+.sec-head .kicker{margin-bottom:12px;font-size:9.5px;letter-spacing:.3em;color:#e9c27c}
+.sec-head h2{margin:0;font-family:var(--serif);font-size:clamp(29px,3.7vw,45px);line-height:1.36;letter-spacing:.065em;font-weight:900;color:#fff0d2;text-shadow:0 3px 17px rgba(0,0,0,.27)}
+.sec-head p:last-child{max-width:700px;margin:13px auto 0;font-size:12.5px;line-height:1.95;letter-spacing:.035em;color:#94b1b3}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.timeline::before{content:"";position:absolute;left:7%;right:7%;top:43px;height:1px;background:linear-gradient(90deg,transparent,rgba(242,200,121,.38) 14%,rgba(127,227,224,.4) 55%,rgba(242,200,121,.6) 88%,transparent);pointer-events:none;z-index:0}
+.issue{position:relative;z-index:1;display:flex;flex-direction:column;border-radius:23px;border:1px solid rgba(255,255,255,.1);background:radial-gradient(ellipse 100% 65% at 13% 0%,rgba(127,227,224,.09),transparent 66%),linear-gradient(160deg,rgba(19,54,69,.94),rgba(7,27,40,.96));box-shadow:0 32px 54px -38px #000,0 1px 0 rgba(255,255,255,.06) inset;padding:0 clamp(17px,2vw,23px) 21px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.issue:hover{transform:translateY(-4px);border-color:rgba(242,200,121,.37);box-shadow:0 38px 60px -35px #000}
+.issue.current{border-color:rgba(242,200,121,.44);background:radial-gradient(ellipse 100% 65% at 13% 0%,rgba(242,200,121,.12),transparent 66%),linear-gradient(158deg,rgba(25,58,68,.96),rgba(9,28,40,.97));box-shadow:0 34px 58px -35px #000,0 0 42px -23px rgba(242,200,121,.55)}
+.issue-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:67px;border-bottom:1px solid rgba(255,255,255,.075);margin-bottom:16px}
+.issue-no{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#a7c0ba}
+.issue-medal{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid rgba(242,200,121,.55);background:radial-gradient(circle at 35% 30%,#255969,#0b293b 75%);color:#ffe3a2;font-family:var(--serif);font-size:16px;font-weight:900;box-shadow:0 0 0 5px rgba(242,200,121,.05);letter-spacing:0}
+.issue.current .issue-medal{box-shadow:0 0 0 5px rgba(242,200,121,.08),0 0 22px -4px rgba(242,200,121,.42)}
+.issue-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:9px;font-weight:700;letter-spacing:.07em;white-space:nowrap;color:#a7c4c0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11)}
+.issue-badge.live{color:#102832;background:linear-gradient(135deg,#ffe7aa,#efc271);border-color:transparent;box-shadow:0 5px 15px -8px rgba(242,200,121,.7)}
+.issue-kicker{margin:0;font-family:var(--mono);font-size:8px;letter-spacing:.22em;font-weight:700;color:#78b9bb}
+.issue h3{margin:6px 0 7px;font-family:var(--serif);font-weight:900;font-size:25px;line-height:1.38;letter-spacing:.07em;color:#fff0d0}
+.issue.current h3{color:#ffe6ab}
+.issue-label{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 11px;font-size:10px;color:#d1c9a9;letter-spacing:.06em}
+.issue-label i{font-style:normal;color:#7f9fa1}
+.issue-summary{margin:0;font-size:12px;line-height:1.9;letter-spacing:.03em;color:#a8c0c0;min-height:69px}
+.engine-row{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;margin:13px 0 12px}
+.engine-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;font-size:9px;font-weight:700;letter-spacing:.035em;line-height:1.45;color:#a6e4db;background:rgba(127,227,224,.07);border:1px solid rgba(127,227,224,.19)}
+.engine-pill.founding{color:#d4cbb5;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+.quality-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;font-size:9px;font-weight:700;letter-spacing:.025em;color:#b5edc8;background:rgba(126,217,163,.07);border:1px solid rgba(126,217,163,.2)}
+.issue-cast{display:flex;flex-direction:column;gap:5px;margin:2px 0 16px}
+.cast-chip{display:flex;align-items:center;gap:6px;min-width:0;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.034);border:1px solid rgba(255,255,255,.06);font-size:10px;line-height:1.45;color:#b7cccc}
+.cast-chip .ce{flex:none;width:17px;text-align:center;font-size:13px;line-height:1}
+.cast-chip b{font-weight:700;color:#e4e1cf;letter-spacing:.035em;white-space:nowrap}
+.cast-chip i{font-style:normal;color:#7f9fa1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.cast-chip em{margin-left:auto;flex:none;font-style:normal;font-size:8px;letter-spacing:.04em;padding:1px 6px;border-radius:999px;color:#ffdd9d;background:rgba(242,200,121,.09);border:1px solid rgba(242,200,121,.2)}
+.cast-chip.recurring em{color:#9adbb5;background:rgba(126,217,163,.065);border-color:rgba(126,217,163,.17)}
+.issue-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.issue-foot .count{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;color:#7f9fa1}
+.read-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;border:1px solid rgba(242,200,121,.34);color:#ffe2a0;background:rgba(242,200,121,.07);font-weight:700;font-size:10.5px;letter-spacing:.04em;transition:background .2s,border-color .2s,transform .2s}
+.read-btn:hover{background:rgba(242,200,121,.16);border-color:rgba(242,200,121,.62);transform:translateX(2px)}
+.read-btn.current{color:#132633;background:linear-gradient(135deg,#ffe9af,#efbf70);border-color:transparent}
+.timeline-loader,.load-error{grid-column:1/-1;text-align:center;padding:48px 18px;border:1px dashed rgba(127,227,224,.22);border-radius:20px;color:#94b5b5;font-size:12px;line-height:1.9;letter-spacing:.04em}
+.timeline-loader .ld{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:arcPulse 1.6s infinite;margin-right:8px}
+.load-error button{margin-top:12px}
+@keyframes arcPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.08)}}
+.crew-block{padding-top:8px}
+.crew-tools{display:flex;align-items:center;justify-content:space-between;gap:13px 18px;flex-wrap:wrap;margin:0 0 18px}
+.searchbox{position:relative;flex:1 1 310px;max-width:480px}
+.searchbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#89aaac;pointer-events:none}
+.searchbox input{width:100%;height:43px;padding:0 15px 0 39px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(4,21,32,.55);color:#e3ebe1;font-size:12px;letter-spacing:.03em;box-shadow:0 12px 30px -24px #000}
+.searchbox input::placeholder{color:#708f94}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter{appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 13px;border:1px solid rgba(255,255,255,.105);background:rgba(255,255,255,.035);color:#aac0bf;font-size:10.5px;font-weight:700;letter-spacing:.04em;transition:all .18s}
+.filter b{font-family:var(--mono);font-size:8.5px;padding:1px 5px;border-radius:999px;background:rgba(255,255,255,.075);color:#dcd4b8;font-weight:700}
+.filter:hover{border-color:rgba(127,227,224,.32);color:#d7eeea}
+.filter.active{color:#122833;background:linear-gradient(135deg,#bff0e6,#7dd9d5);border-color:transparent;box-shadow:0 8px 21px -13px rgba(127,227,224,.7)}
+.filter.active b{color:#16303a;background:rgba(10,40,52,.14)}
+.crew-meta{display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 11px;font-size:10.5px;color:#86a6a8;letter-spacing:.04em}
+.crew-meta b{color:#e8d9b5;font-weight:700}
+.crew-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.crew-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:19px;border:1px solid rgba(255,255,255,.09);background:radial-gradient(ellipse 85% 75% at 0% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 68%),linear-gradient(152deg,rgba(20,51,64,.89),rgba(8,28,41,.94));padding:16px 16px 14px;box-shadow:0 24px 44px -33px #000;animation:crewIn .36s ease both;transition:transform .2s,border-color .2s}
+.crew-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+@keyframes crewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.crew-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 78%);opacity:.8}
+.crew-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}
+.crew-id{font-family:var(--mono);font-size:9px;font-weight:800;color:var(--accent);letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.crew-state{font-size:9px;font-weight:700;letter-spacing:.035em;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.045);color:#c4cec0}
+.crew-state.full_voyage{color:#ffe2a0;background:rgba(242,200,121,.085);border-color:rgba(242,200,121,.24)}
+.crew-state.newcomer{color:#a4f0e7;background:rgba(127,227,224,.09);border-color:rgba(127,227,224,.28)}
+.crew-state.returning{color:#a7e2bf;background:rgba(126,217,163,.07);border-color:rgba(126,217,163,.21)}
+.crew-main{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{position:relative;flex:none;width:55px;height:55px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:25px;line-height:1;background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--accent) 32%,#123842),#082130 72%);border:1px solid color-mix(in srgb,var(--accent) 57%,transparent);box-shadow:0 0 0 4px rgba(255,255,255,.028),0 9px 17px -10px #000}
+.avatar::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 35%,transparent);opacity:.7}
+.crew-names{min-width:0}
+.crew-call{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.25;letter-spacing:.05em;color:#fff0d2;overflow-wrap:anywhere}
+.crew-sub{margin-top:3px;font-size:10.5px;line-height:1.6;color:#9ab5b5;letter-spacing:.025em;overflow-wrap:anywhere}
+.crew-sub b{color:var(--accent);font-weight:700}
+.voyage{display:flex;align-items:center;gap:7px;margin:15px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.07)}
+.voyage-label{flex:none;font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:#76979a;margin-right:2px}
+.vdots{display:flex;align-items:center;gap:0;flex:1;min-width:0}
+.vdot{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:23px;height:23px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.025);color:#67888e;font-family:var(--mono);font-size:8px;font-weight:700}
+.vdot.on{border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 16%,#0b2534);color:#fdebc0;box-shadow:0 0 12px -3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.vdot:not(:last-child)::after{content:"";position:absolute;left:100%;width:22px;height:1px;background:linear-gradient(90deg,rgba(242,200,121,.27),rgba(127,227,224,.2))}
+.vdots .vdot{margin-right:22px}.vdots .vdot:last-child{margin-right:0}
+.vcount{margin-left:auto;flex:none;font-size:9px;color:#b0c6bf;letter-spacing:.04em;white-space:nowrap}
+.crew-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.crew-first{font-size:9px;color:#7c9b9e;letter-spacing:.035em}
+.crew-link{font-size:10px;font-weight:700;color:#ffe0a0;letter-spacing:.025em;white-space:nowrap}
+.crew-link:hover{color:#fff2c9;text-decoration:underline;text-underline-offset:3px}
+.crew-empty{grid-column:1/-1;text-align:center;padding:40px 16px;border:1px dashed rgba(127,227,224,.2);border-radius:18px;color:#94b5b5;font-size:12px;line-height:1.9}
+.crew-empty button{margin-top:8px}
+.dormant{margin-top:24px;padding:clamp(18px,2.6vw,28px);border-radius:21px;border:1px solid rgba(242,200,121,.2);background:radial-gradient(ellipse 45% 100% at 0% 0%,rgba(242,200,121,.105),transparent 75%),linear-gradient(140deg,rgba(18,50,63,.78),rgba(6,25,37,.88));display:flex;align-items:center;justify-content:space-between;gap:20px 30px;flex-wrap:wrap}
+.dormant-copy{flex:1 1 350px;min-width:0}
+.dormant .kicker{margin-bottom:8px;color:#eac27c;font-size:9px;letter-spacing:.25em}
+.dormant h3{margin:0;font-family:var(--serif);font-weight:900;font-size:clamp(21px,2.3vw,28px);line-height:1.45;letter-spacing:.055em;color:#ffedc7}
+.dormant p:last-child{margin:9px 0 0;color:#99b6b5;font-size:11.5px;line-height:1.9;letter-spacing:.03em}
+.dormant-roles{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dormant-role{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;background:rgba(4,22,33,.42);border:1px solid rgba(255,255,255,.09);font-size:10px;color:#cdd8c9;line-height:1.4;white-space:nowrap}
+.dormant-role .de{font-size:16px;line-height:1;color:#d1b688;filter:grayscale(.28) opacity(.88)}
+.dormant-role b{font-weight:700;color:#e7d8b5}.dormant-role small{font-size:8.5px;color:#7e9b9d;font-weight:400}
+.dormant-invite{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;border-top:1px solid rgba(242,200,121,.12);padding-top:15px;margin-top:-4px}
+.dormant-invite span{font-size:11px;color:#a8bcb0;line-height:1.8;letter-spacing:.03em}
+.arc-footer{margin-top:clamp(52px,7vw,86px);padding:30px 0 118px;border-top:1px solid rgba(242,200,121,.16);position:relative;z-index:1}
+.foot-main{display:flex;justify-content:space-between;gap:24px 36px;flex-wrap:wrap;align-items:flex-start}
+.foot-brand{font-family:var(--serif);font-size:22px;font-weight:900;letter-spacing:.1em;color:#ffe7b0}
+.foot-brand small{display:block;margin-top:6px;font-family:var(--mono);font-size:8px;font-weight:400;letter-spacing:.22em;color:#e6bf79}
+.foot-note{max-width:610px;margin:0;font-size:11px;line-height:1.95;color:#7f9da0;letter-spacing:.03em}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:11px;font-weight:700;color:#cdd8ca;letter-spacing:.04em}
+.foot-links a:hover{color:#ffe1a0}
+.foot-fine{margin-top:24px;font-family:var(--mono);font-size:8.5px;line-height:1.8;letter-spacing:.06em;color:#5e8086}
+.noscript{margin:30px 0;padding:24px;border:1px solid rgba(242,200,121,.3);border-radius:16px;color:#e1d7bc;background:rgba(0,0,0,.2);text-align:center;line-height:1.9}
+@media(max-width:980px){.hero{grid-template-columns:1fr;gap:8px;padding-top:42px}.hero-side{min-height:0;order:2}.seal{width:min(260px,68vw)}.seal-core strong{font-size:61px}.hero-lead{font-size:13px}.timeline{grid-template-columns:1fr;max-width:620px;margin:0 auto;gap:15px}.timeline::before{display:none}.issue-summary{min-height:0}.issue-top{min-height:58px}.crew-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
+@media(max-width:640px){.arc-wrap{padding-left:15px;padding-right:15px}.arc-top{padding:18px 0 12px;font-size:8.5px;gap:5px 10px;letter-spacing:.12em}.hero{padding-top:34px;padding-bottom:28px}.hero h1{font-size:clamp(40px,12vw,55px)}.hero-lead{font-size:12.5px;line-height:1.95;margin-top:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:15px 13px 13px;border-radius:14px}.stat b{font-size:34px}.stat p{font-size:10px}.stat-top{font-size:7.5px}.hero-foot{font-size:9.5px}.section{padding-top:48px}.sec-head h2{font-size:29px}.sec-head p:last-child{font-size:11.5px;padding:0 4px}.issue{padding-left:16px;padding-right:16px;border-radius:20px}.issue h3{font-size:24px}.crew-tools{gap:11px}.searchbox{flex-basis:100%;max-width:none}.crew-grid{grid-template-columns:1fr}.crew-card{padding:15px 14px 13px}.dormant{padding:18px 15px;border-radius:18px}.dormant-roles{justify-content:flex-start}.arc-footer{padding-bottom:104px}.foot-brand{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="arc-wrap">
+  <div class="arc-top"><span class="arc-brand"><i></i><b>LOGBOOK ARCHIVE</b> · 航海档案室</span><span>连载存档 / <b>HACKFLOWS S1 · 48H 群像连载</b></span></div>
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="kicker">THE UNFINISHED VOYAGE · 未完结的航海志</p>
+      <h1>每一期，<br><em>都不是重写。</em></h1>
+      <p class="hero-lead">是接着写。<b>一本由真实队志长出来的海洋群像连载。</b>旧角色保留自己的海洋化身继续出航，新面孔带着第一句原话入港。这里收藏每一期的完整原件，也收藏谁陪着这片海，一期一期走了下来。</p>
+      <div class="hero-actions"><a class="arc-btn gold" href="/">读最新一期 <span aria-hidden="true">↗</span></a><a class="arc-btn ghost" href="#crew">找到一位航海者 <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="hero-side" aria-hidden="true">
+      <div class="seal"><div class="seal-ring r1"></div><div class="seal-ring r2"></div><div class="seal-ring r3"></div><span class="seal-star s1">✦</span><span class="seal-star s2">✦</span><span class="seal-star s3">·</span><div class="seal-core"><small>VOL. SERIES</small><strong id="sealNo">···</strong><span>仍在连载</span></div></div>
+    </div>
+  </header>
+  <section aria-label="档案总览"><div class="stats" id="stats"><div class="stat"><div class="stat-top"><span>LOADING</span><span>◌</span></div><b>···</b><p>正在翻阅航海日志</p></div></div></section>
+  <div class="hero-foot" id="heroFoot"><span>◈ 正在连接档案室…</span></div>
+  <main>
+    <section class="section" aria-labelledby="timelineTitle">
+      <div class="sec-head"><p class="kicker">CHAPTERS OF THE SEA</p><h2 id="timelineTitle">三期连载，一条不断亮起的航迹。</h2><p>从六张初航肖像到八位海上同行者。每一期都尽量保留旧角色的航向，再给新面孔留一盏灯。点开任意一期，读到的就是当时上线的完整样刊。</p></div>
+      <div class="timeline" id="timeline" aria-busy="true"><div class="timeline-loader"><span class="ld"></span>正在翻开航海档案…</div></div>
+    </section>
+    <section class="section" id="crew" aria-labelledby="crewTitle">
+      <div class="sec-head"><p class="kicker">CREW ACROSS ISSUES</p><h2 id="crewTitle">谁，是这片海的常驻居民？</h2><p>角色不是一次性的贴纸。同一位航海者跨期沿用同一个海洋化身，只是把故事一章一章续下去。搜一搜队名、呼号或化身，看看谁从创刊就在船上。</p></div>
+      <div class="crew-block">
+        <div class="crew-tools">
+          <label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.7"></circle><path d="M16 16l5 5"></path></svg><input id="crewSearch" type="search" placeholder="搜索队名、呼号、海洋化身或称号…" aria-label="搜索跨期航海者" autocomplete="off"></label>
+          <div class="filters" id="filters" role="group" aria-label="按续航状态筛选"></div>
+        </div>
+        <div class="crew-meta"><span>名册按首次登刊顺序排列 · <b id="crewShown">—</b></span><span>连续不是重复，是角色记得自己是谁。</span></div>
+        <div class="crew-grid" id="crewGrid" aria-live="polite"><div class="crew-empty">正在核对每位航海者的航迹…</div></div>
+      </div>
+      <div id="dormantMount"></div>
+    </section>
+  </main>
+</div>
+<footer class="arc-footer"><div class="arc-wrap"><div class="foot-main"><div><div class="foot-brand">航海日志<small>LOGBOOK · EDITORIAL DESK</small></div><div class="foot-links"><a href="/">今日样刊 ↗</a><a href="/submit">写今日队志 ↗</a><a href="/cheer">点亮灯塔 ↗</a></div></div><p class="foot-note">档案室只收藏已正式出刊的公开内容：往期 H5 原件、海洋化身设定与经核验的引文数量。投稿原文不在档案室展示；每期的高光引语由校验器逐字比对原始投稿。早期期号保留其当时样式与引擎标识，不用今天的版本重写昨天。</p></div><div class="foot-fine" id="footFine">LOGBOOK ARCHIVE · PUBLIC &amp; READ-ONLY · 航海档案室</div></div></footer>
+<noscript><div class="arc-wrap"><div class="noscript">航海档案室需要 JavaScript 来翻开名册。你仍可以前往 <a href="/" style="color:#ffe0a0;text-decoration:underline">今日样刊</a> 阅读当前一期。</div></div></noscript>
+<script>
+(function(){
+  'use strict';
+  var manifest=null, activeFilter='all', query='';
+  function $(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function roman(n){var m={1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X'};return m[n]||String(n);}
+  function pad(n){return (n<10?'0':'')+n;}
+  function safeColor(c){return /^#[0-9a-fA-F]{3,8}$/.test(String(c||''))?'#'+String(c).slice(1):'#F2C879';}
+  function setText(id,text){var el=$(id);if(el)el.textContent=text;}
+  function statHTML(num,unit,top,desc,icon,color){return '<div class="stat" style="--a:'+color+'"><div class="stat-top"><span>'+esc(top)+'</span><span aria-hidden="true">'+icon+'</span></div><b>'+num+(unit?'<small>'+esc(unit)+'</small>':'')+'</b><p>'+esc(desc)+'</p></div>';}
+
+  function renderStats(m){
+    setText('sealNo',roman(m.latest_issue));
+    var t=m.totals;
+    $('stats').innerHTML=statHTML(esc(t.issues),'期','ISSUES · 连载已归档','从创刊号到眼前这一期','◈','#f2c879')
+      +statHTML(esc(t.card_appearances),'次','CARDS · 角色卡亮相','旧角色续航 + 新面孔首航','✦','#7fe3e0')
+      +statHTML(esc(t.verified_quotes),'条','QUOTES · 引文通过','逐字与原始投稿比对，不润色引文','✓','#9ddcb5')
+      +statHTML(esc(t.roles_used)+'<small>/'+esc(t.roles_total)+'</small>','','ROLES · 化身已登场','还有 '+esc(t.roles_total-t.roles_used)+' 种海洋化身等待首航','≈','#ffd28a');
+    var recurring=t.recurring_travellers,newest=t.new_in_latest;
+    $('heroFoot').innerHTML='<span><i>✦</i> 一片海 · <b>'+esc(t.unique_travellers)+'</b> 位航海者</span><span><i>◆</i> <b>'+esc(recurring)+'</b> 位续航老友</span><span><i>◈</i> <b>'+esc(newest)+'</b> 位新入港</span><span><i>✓</i> 每期真实校验 · <b>0</b> 错误才上架</span>';
+    setText('footFine','LOGBOOK ARCHIVE · '+esc(m.issues.length)+' ISSUES · '+esc(t.card_appearances)+' CARD APPEARANCES · '+esc(t.verified_quotes)+' VERIFIED QUOTES · PUBLIC & READ-ONLY');
+  }
+
+  function renderIssues(m){
+    var html=m.issues.slice().sort(function(a,b){return b.issue_no-a.issue_no;}).map(function(it){
+      var engineClass=it.engine_kind==='founding_edition'?' founding':'';
+      var cast=it.cast.map(function(c){return '<span class="cast-chip'+(c.is_new?'':' recurring')+'"><span class="ce" aria-hidden="true">'+esc(c.role_emoji)+'</span><b>'+esc(c.call_sign)+'</b><i>'+esc(c.team_name)+' · '+esc(c.role_name)+'</i><em>'+esc(c.is_new?'新入港':'续航')+'</em></span>';}).join('');
+      return '<article class="issue'+(it.is_current?' current':'')+'">'+
+        '<div class="issue-top"><span class="issue-no"><span class="issue-medal" aria-hidden="true">'+roman(it.issue_no)+'</span>VOL.'+pad(it.issue_no)+' · '+esc(it.issue_label)+'</span><span class="issue-badge'+(it.is_current?' live':'')+'">'+(it.is_current?'● 当前在刊':'已归档')+'</span></div>'+
+        '<p class="issue-kicker">CHAPTER '+roman(it.issue_no)+' · '+esc(it.date)+'</p><h3>'+esc(it.theme)+'</h3>'+
+        '<p class="issue-label"><span>'+esc(it.issue_label)+'</span><i>·</i><span>'+esc(it.day_label)+'</span></p><p class="issue-summary">'+esc(it.summary)+'</p>'+
+        '<div class="engine-row"><span class="engine-pill'+engineClass+'">◈ '+esc(it.engine_label)+'</span><span class="quality-pill">✓ '+esc(it.verified_quotes)+' 条引文逐字通过 · '+esc(it.errors)+' 错误 / '+esc(it.warnings)+' 提醒</span></div>'+
+        '<div class="issue-cast" aria-label="本期入册名单">'+cast+'</div>'+
+        '<div class="issue-foot"><span class="count">'+esc(it.card_count)+' CARDS · '+esc(it.verified_quotes)+' VERIFIED QUOTES</span><a class="read-btn'+(it.is_current?' current':'')+'" href="'+esc(it.href)+'" target="_blank" rel="noopener">阅读这一期 <span aria-hidden="true">↗</span></a></div></article>';
+    }).join('');
+    $('timeline').innerHTML=html; $('timeline').setAttribute('aria-busy','false');
+  }
+
+  function renderFilters(m){
+    var t=m.travellers, rec=t.filter(function(x){return x.appearances>1;}).length, fresh=t.filter(function(x){return x.status==='newcomer';}).length;
+    var defs=[['all','全部',t.length],['recurring','续航老友',rec],['newcomer','新入港',fresh]];
+    $('filters').innerHTML=defs.map(function(d){return '<button type="button" class="filter'+(activeFilter===d[0]?' active':'')+'" data-filter="'+d[0]+'" aria-pressed="'+(activeFilter===d[0]?'true':'false')+'">'+esc(d[1])+' <b>'+d[2]+'</b></button>';}).join('');
+  }
+
+  function filtered(){
+    var t=(manifest&&manifest.travellers)||[]; var q=query.trim().toLowerCase();
+    return t.filter(function(c){
+      if(activeFilter==='recurring'&&!(c.appearances>1))return false;
+      if(activeFilter==='newcomer'&&c.status!=='newcomer')return false;
+      if(!q)return true;
+      return [c.team_id,c.team_name,c.call_sign,c.role_name,c.role_title,c.role_key,c.status_label].join(' ').toLowerCase().indexOf(q)!==-1;
+    });
+  }
+
+  function renderCrew(){
+    var m=manifest; if(!m)return; var list=filtered(), max=m.latest_issue, total=m.travellers.length;
+    setText('crewShown',list.length+' / '+total+' 位');
+    if(!list.length){$('crewGrid').innerHTML='<div class="crew-empty">这片海域暂时没有匹配的航迹。<br>换个关键词，或者把网撒得更宽一点。<button type="button" class="filter" id="clearCrew">显示全部航海者</button></div>';return;}
+    $('crewGrid').innerHTML=list.map(function(c,idx){
+      var col=safeColor(c.role_color); var dots=''; for(var i=1;i<=max;i++){var on=c.issue_numbers.indexOf(i)!==-1;dots+='<span class="vdot'+(on?' on':'')+'" title="'+esc(on?'第 '+i+' 期已登刊':'第 '+i+' 期未登刊')+'">'+roman(i)+'</span>';}
+      var latestIssue=(m.issues.filter(function(x){return x.issue_no===c.latest_issue;})[0]||{}).href||'/';
+      return '<article class="crew-card" style="--accent:'+col+';animation-delay:'+Math.min(idx*28,230)+'ms">'+
+        '<div class="crew-top"><span class="crew-id">'+esc(c.team_id)+'</span><span class="crew-state '+esc(c.status)+'">'+esc(c.status_label)+'</span></div>'+
+        '<div class="crew-main"><div class="avatar" aria-hidden="true">'+esc(c.role_emoji)+'</div><div class="crew-names"><div class="crew-call">'+esc(c.call_sign)+'</div><div class="crew-sub"><b>'+esc(c.role_name)+'</b> · '+esc(c.role_title)+'<br>'+esc(c.team_name)+'</div></div></div>'+
+        '<div class="voyage"><span class="voyage-label">航迹</span><div class="vdots" aria-label="登刊期号">'+dots+'</div><span class="vcount">出航 '+esc(c.appearances)+' 期</span></div>'+
+        '<div class="crew-bottom"><span class="crew-first">首次登刊 · 第 '+esc(c.first_issue)+' 期</span><a class="crew-link" href="'+esc(latestIssue)+'" target="_blank" rel="noopener">读 TA 的最新一章 ↗</a></div></article>';
+    }).join('');
+  }
+
+  function renderDormant(m){
+    var d=m.dormant_roles||[]; if(!d.length){$('dormantMount').innerHTML='';return;}
+    var roles=d.map(function(r){return '<span class="dormant-role" style="--rc:'+safeColor(r.color)+'"><span class="de" aria-hidden="true">'+esc(r.emoji)+'</span><span><b>'+esc(r.name)+'</b> <small>'+esc(r.archetype)+'</small></span></span>';}).join('');
+    $('dormantMount').innerHTML='<aside class="dormant" aria-labelledby="dormantTitle"><div class="dormant-copy"><p class="kicker">STILL UNCHARTED · 尚未揭晓的化身</p><h3 id="dormantTitle">还有 '+esc(d.length)+' 种海洋化身，没在这片海亮相。</h3><p>它们不是“空缺”，是留给下一支队伍的座位。下一张新面孔，会带着哪一种性格游进来？</p></div><div class="dormant-roles">'+roles+'</div><div class="dormant-invite"><span>角色的底色由队伍真实做过的事决定；六维与剧情是趣味设定，不是能力测评。</span><a class="arc-btn ghost" href="/submit">带一支新队入港 <span aria-hidden="true">↗</span></a></div></aside>';
+  }
+
+  function showError(msg){
+    $('timeline').innerHTML='<div class="load-error">✦ '+esc(msg||'档案室暂时没有回应。')+'<br>潮水退了一会儿，马上会回来。<br><button type="button" class="arc-btn ghost" id="retryArchive">重新翻开档案</button></div>'; $('timeline').setAttribute('aria-busy','false');
+    $('stats').innerHTML='<div class="load-error" style="grid-column:1/-1">档案总览暂时不可用，请稍后重试。</div>';
+  }
+
+  function load(){
+    fetch('/api/archive',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('archive unavailable');return r.json();}).then(function(m){
+      if(!m||!Array.isArray(m.issues)||!m.issues.length)throw new Error('empty archive');
+      manifest=m; renderStats(m); renderIssues(m); renderFilters(m); renderCrew(); renderDormant(m);
+    }).catch(function(){showError('航海档案室暂时没有回应。');});
+  }
+
+  document.addEventListener('click',function(ev){
+    var t=ev.target.closest?ev.target.closest('[data-filter],#retryArchive,#clearCrew'):null; if(!t)return;
+    if(t.id==='retryArchive'){load();return;}
+    if(t.id==='clearCrew'){activeFilter='all';query='';$('crewSearch').value='';renderFilters(manifest);renderCrew();return;}
+    if(t.hasAttribute('data-filter')){activeFilter=t.getAttribute('data-filter');renderFilters(manifest);renderCrew();}
+  });
+  $('crewSearch').addEventListener('input',function(ev){query=ev.target.value;renderCrew();});
+  load();
+})();
+</script>
+</body>
+</html>

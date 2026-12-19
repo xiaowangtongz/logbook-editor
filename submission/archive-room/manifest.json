@@ -1,0 +1,683 @@
+{
+  "schema_version": "1.0",
+  "publication": "航海日志",
+  "archive_title": "航海档案室",
+  "generated_at": "2026-12-19T14:01:04+08:00",
+  "latest_issue": 3,
+  "totals": {
+    "issues": 3,
+    "card_appearances": 21,
+    "unique_travellers": 8,
+    "recurring_travellers": 7,
+    "new_in_latest": 1,
+    "verified_quotes": 54,
+    "roles_used": 8,
+    "roles_total": 12
+  },
+  "dormant_roles": [
+    {
+      "key": "orca",
+      "name": "虎鲸",
+      "emoji": "🐳",
+      "archetype": "战术领航员",
+      "color": "#37D3C1"
+    },
+    {
+      "key": "shark",
+      "name": "鲨鱼",
+      "emoji": "🦈",
+      "archetype": "破局利刃",
+      "color": "#8BA8FF"
+    },
+    {
+      "key": "octopus",
+      "name": "章鱼",
+      "emoji": "🐙",
+      "archetype": "八爪全能王",
+      "color": "#FF8E8E"
+    },
+    {
+      "key": "pufferfish",
+      "name": "河豚",
+      "emoji": "🐡",
+      "archetype": "风控守门员",
+      "color": "#FF9F7A"
+    }
+  ],
+  "issues": [
+    {
+      "issue_no": 1,
+      "issue_label": "创刊号",
+      "theme": "把灯点起来",
+      "date": "2026-12-18",
+      "day_label": "DAY 01 · OPEN",
+      "card_count": 6,
+      "verified_quotes": 17,
+      "errors": 0,
+      "warnings": 0,
+      "engine_label": "创刊初版 · 早期样式",
+      "engine_kind": "founding_edition",
+      "summary": "灯塔第一次点起来。六支队伍把名字写上海图，也把各自的那片海带到了甲板上。",
+      "href": "/archive/issue-01.html",
+      "cast": [
+        {
+          "team_id": "T01",
+          "team_name": "报错收容所",
+          "call_sign": "夜班提灯",
+          "role_key": "lanternfish",
+          "role_name": "灯笼鱼",
+          "role_emoji": "🏮",
+          "role_color": "#FFD166",
+          "role_title": "旧纸堆打捞员",
+          "first_issue": 1,
+          "appearances": 1,
+          "issue_numbers": [
+            1
+          ],
+          "latest_issue": 1,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        },
+        {
+          "team_id": "T02",
+          "team_name": "工具比人多",
+          "call_sign": "铁钳小獭",
+          "role_key": "otter",
+          "role_name": "海獭",
+          "role_emoji": "🦦",
+          "role_color": "#F4B36B",
+          "role_title": "工具匠人",
+          "first_issue": 1,
+          "appearances": 1,
+          "issue_numbers": [
+            1
+          ],
+          "latest_issue": 1,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        },
+        {
+          "team_id": "T03",
+          "team_name": "别问，问就是能跑",
+          "call_sign": "歪壳舵手",
+          "role_key": "hermit_crab",
+          "role_name": "寄居蟹",
+          "role_emoji": "🐚",
+          "role_color": "#D8C3A5",
+          "role_title": "借力漂流者",
+          "first_issue": 1,
+          "appearances": 1,
+          "issue_numbers": [
+            1
+          ],
+          "latest_issue": 1,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        },
+        {
+          "team_id": "T04",
+          "team_name": "三点水",
+          "call_sign": "九版月光",
+          "role_key": "tropical_fish",
+          "role_name": "热带鱼",
+          "role_emoji": "🐠",
+          "role_color": "#FF8FBD",
+          "role_title": "色彩造梦师",
+          "first_issue": 1,
+          "appearances": 1,
+          "issue_numbers": [
+            1
+          ],
+          "latest_issue": 1,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        },
+        {
+          "team_id": "T05",
+          "team_name": "一晚上六个主意",
+          "call_sign": "火种小鱿",
+          "role_key": "squid",
+          "role_name": "鱿鱼",
+          "role_emoji": "🦑",
+          "role_color": "#C99AFF",
+          "role_title": "脑洞喷射机",
+          "first_issue": 1,
+          "appearances": 1,
+          "issue_numbers": [
+            1
+          ],
+          "latest_issue": 1,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        },
+        {
+          "team_id": "T06",
+          "team_name": "慢慢来比较快",
+          "call_sign": "二十六页",
+          "role_key": "sea_turtle",
+          "role_name": "海龟",
+          "role_emoji": "🐢",
+          "role_color": "#7ED9A3",
+          "role_title": "稳健记录官",
+          "first_issue": 1,
+          "appearances": 1,
+          "issue_numbers": [
+            1
+          ],
+          "latest_issue": 1,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        }
+      ],
+      "source_sha256": "6be02e1384380741dc57a6868a9b5196933aa9555ade2da69fa225a6667a31b7",
+      "is_current": false
+    },
+    {
+      "issue_no": 2,
+      "issue_label": "第二期",
+      "theme": "新船入港，灯未熄",
+      "date": "2026-12-18",
+      "day_label": "DAY 01 · OPEN",
+      "card_count": 7,
+      "verified_quotes": 18,
+      "errors": 0,
+      "warnings": 0,
+      "engine_label": "AStudio Spark-X2.6 · 原生第二期",
+      "engine_kind": "astudio_spark",
+      "summary": "新船入港：初航鲸第一次亮相。七盏灯里有六盏照着老朋友，一盏留给新来的航迹。",
+      "href": "/archive/issue-02.html",
+      "cast": [
+        {
+          "team_id": "T01",
+          "team_name": "报错收容所",
+          "call_sign": "夜班提灯",
+          "role_key": "lanternfish",
+          "role_name": "灯笼鱼",
+          "role_emoji": "🏮",
+          "role_color": "#FFD166",
+          "role_title": "旧纸堆打捞员",
+          "first_issue": 1,
+          "appearances": 2,
+          "issue_numbers": [
+            1,
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T02",
+          "team_name": "工具比人多",
+          "call_sign": "铁钳小獭",
+          "role_key": "otter",
+          "role_name": "海獭",
+          "role_emoji": "🦦",
+          "role_color": "#F4B36B",
+          "role_title": "工具匠人",
+          "first_issue": 1,
+          "appearances": 2,
+          "issue_numbers": [
+            1,
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T03",
+          "team_name": "别问，问就是能跑",
+          "call_sign": "歪壳舵手",
+          "role_key": "hermit_crab",
+          "role_name": "寄居蟹",
+          "role_emoji": "🐚",
+          "role_color": "#D8C3A5",
+          "role_title": "借力漂流者",
+          "first_issue": 1,
+          "appearances": 2,
+          "issue_numbers": [
+            1,
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T04",
+          "team_name": "三点水",
+          "call_sign": "九版月光",
+          "role_key": "tropical_fish",
+          "role_name": "热带鱼",
+          "role_emoji": "🐠",
+          "role_color": "#FF8FBD",
+          "role_title": "色彩造梦师",
+          "first_issue": 1,
+          "appearances": 2,
+          "issue_numbers": [
+            1,
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T05",
+          "team_name": "一晚上六个主意",
+          "call_sign": "火种小鱿",
+          "role_key": "squid",
+          "role_name": "鱿鱼",
+          "role_emoji": "🦑",
+          "role_color": "#C99AFF",
+          "role_title": "脑洞喷射机",
+          "first_issue": 1,
+          "appearances": 2,
+          "issue_numbers": [
+            1,
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T06",
+          "team_name": "慢慢来比较快",
+          "call_sign": "二十六页",
+          "role_key": "sea_turtle",
+          "role_name": "海龟",
+          "role_emoji": "🐢",
+          "role_color": "#7ED9A3",
+          "role_title": "稳健记录官",
+          "first_issue": 1,
+          "appearances": 2,
+          "issue_numbers": [
+            1,
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T08",
+          "team_name": "如我所书解集",
+          "call_sign": "初航鲸",
+          "role_key": "blue_whale",
+          "role_name": "蓝鲸",
+          "role_emoji": "🐋",
+          "role_color": "#4DA8FF",
+          "role_title": "日志架构师",
+          "first_issue": 2,
+          "appearances": 1,
+          "issue_numbers": [
+            2
+          ],
+          "latest_issue": 2,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        }
+      ],
+      "source_sha256": "c95e8acb0c19b5cdbc6a985d79b2aa1144eaabf1dc92d3dd743da76067e42980",
+      "is_current": false
+    },
+    {
+      "issue_no": 3,
+      "issue_label": "第三期",
+      "theme": "七灯未熄，一艇新来",
+      "date": "2026-12-19",
+      "day_label": "DAY 01 · OPEN",
+      "card_count": 8,
+      "verified_quotes": 19,
+      "errors": 0,
+      "warnings": 0,
+      "engine_label": "Spark-X2.6 · AStudio 原生精修",
+      "engine_kind": "astudio_spark_x26",
+      "summary": "七盏旧灯照常，新艇「浪尖小喵」循着一句真心话入港。旧航迹原样保留，新一页由 Spark 原生精修。",
+      "href": "/archive/issue-03.html",
+      "cast": [
+        {
+          "team_id": "T01",
+          "team_name": "报错收容所",
+          "call_sign": "夜班提灯",
+          "role_key": "lanternfish",
+          "role_name": "灯笼鱼",
+          "role_emoji": "🏮",
+          "role_color": "#FFD166",
+          "role_title": "旧纸堆打捞员",
+          "first_issue": 1,
+          "appearances": 3,
+          "issue_numbers": [
+            1,
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T02",
+          "team_name": "工具比人多",
+          "call_sign": "铁钳小獭",
+          "role_key": "otter",
+          "role_name": "海獭",
+          "role_emoji": "🦦",
+          "role_color": "#F4B36B",
+          "role_title": "工具匠人",
+          "first_issue": 1,
+          "appearances": 3,
+          "issue_numbers": [
+            1,
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T03",
+          "team_name": "别问，问就是能跑",
+          "call_sign": "歪壳舵手",
+          "role_key": "hermit_crab",
+          "role_name": "寄居蟹",
+          "role_emoji": "🐚",
+          "role_color": "#D8C3A5",
+          "role_title": "借力漂流者",
+          "first_issue": 1,
+          "appearances": 3,
+          "issue_numbers": [
+            1,
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T04",
+          "team_name": "三点水",
+          "call_sign": "九版月光",
+          "role_key": "tropical_fish",
+          "role_name": "热带鱼",
+          "role_emoji": "🐠",
+          "role_color": "#FF8FBD",
+          "role_title": "色彩造梦师",
+          "first_issue": 1,
+          "appearances": 3,
+          "issue_numbers": [
+            1,
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T05",
+          "team_name": "一晚上六个主意",
+          "call_sign": "火种小鱿",
+          "role_key": "squid",
+          "role_name": "鱿鱼",
+          "role_emoji": "🦑",
+          "role_color": "#C99AFF",
+          "role_title": "脑洞喷射机",
+          "first_issue": 1,
+          "appearances": 3,
+          "issue_numbers": [
+            1,
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T06",
+          "team_name": "慢慢来比较快",
+          "call_sign": "二十六页",
+          "role_key": "sea_turtle",
+          "role_name": "海龟",
+          "role_emoji": "🐢",
+          "role_color": "#7ED9A3",
+          "role_title": "稳健记录官",
+          "first_issue": 1,
+          "appearances": 3,
+          "issue_numbers": [
+            1,
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T08",
+          "team_name": "如我所书解集",
+          "call_sign": "初航鲸",
+          "role_key": "blue_whale",
+          "role_name": "蓝鲸",
+          "role_emoji": "🐋",
+          "role_color": "#4DA8FF",
+          "role_title": "日志架构师",
+          "first_issue": 2,
+          "appearances": 2,
+          "issue_numbers": [
+            2,
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": false,
+          "status": "returning",
+          "status_label": "续航"
+        },
+        {
+          "team_id": "T09",
+          "team_name": "小男娘喵喵喵",
+          "call_sign": "浪尖小喵",
+          "role_key": "dolphin",
+          "role_name": "海豚",
+          "role_emoji": "🐬",
+          "role_color": "#6FD3FF",
+          "role_title": "跃浪小甜心",
+          "first_issue": 3,
+          "appearances": 1,
+          "issue_numbers": [
+            3
+          ],
+          "latest_issue": 3,
+          "is_new": true,
+          "status": "new",
+          "status_label": "新入港"
+        }
+      ],
+      "source_sha256": "8fc90ee9cfd998df73ff6dc55768040aeb19d5ff92ef7b8111556f1be1103671",
+      "is_current": true
+    }
+  ],
+  "travellers": [
+    {
+      "team_id": "T01",
+      "team_name": "报错收容所",
+      "call_sign": "夜班提灯",
+      "role_key": "lanternfish",
+      "role_name": "灯笼鱼",
+      "role_emoji": "🏮",
+      "role_color": "#FFD166",
+      "role_title": "旧纸堆打捞员",
+      "first_issue": 1,
+      "appearances": 3,
+      "issue_numbers": [
+        1,
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "full_voyage",
+      "status_label": "全勤续航 · 3 期"
+    },
+    {
+      "team_id": "T02",
+      "team_name": "工具比人多",
+      "call_sign": "铁钳小獭",
+      "role_key": "otter",
+      "role_name": "海獭",
+      "role_emoji": "🦦",
+      "role_color": "#F4B36B",
+      "role_title": "工具匠人",
+      "first_issue": 1,
+      "appearances": 3,
+      "issue_numbers": [
+        1,
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "full_voyage",
+      "status_label": "全勤续航 · 3 期"
+    },
+    {
+      "team_id": "T03",
+      "team_name": "别问，问就是能跑",
+      "call_sign": "歪壳舵手",
+      "role_key": "hermit_crab",
+      "role_name": "寄居蟹",
+      "role_emoji": "🐚",
+      "role_color": "#D8C3A5",
+      "role_title": "借力漂流者",
+      "first_issue": 1,
+      "appearances": 3,
+      "issue_numbers": [
+        1,
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "full_voyage",
+      "status_label": "全勤续航 · 3 期"
+    },
+    {
+      "team_id": "T04",
+      "team_name": "三点水",
+      "call_sign": "九版月光",
+      "role_key": "tropical_fish",
+      "role_name": "热带鱼",
+      "role_emoji": "🐠",
+      "role_color": "#FF8FBD",
+      "role_title": "色彩造梦师",
+      "first_issue": 1,
+      "appearances": 3,
+      "issue_numbers": [
+        1,
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "full_voyage",
+      "status_label": "全勤续航 · 3 期"
+    },
+    {
+      "team_id": "T05",
+      "team_name": "一晚上六个主意",
+      "call_sign": "火种小鱿",
+      "role_key": "squid",
+      "role_name": "鱿鱼",
+      "role_emoji": "🦑",
+      "role_color": "#C99AFF",
+      "role_title": "脑洞喷射机",
+      "first_issue": 1,
+      "appearances": 3,
+      "issue_numbers": [
+        1,
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "full_voyage",
+      "status_label": "全勤续航 · 3 期"
+    },
+    {
+      "team_id": "T06",
+      "team_name": "慢慢来比较快",
+      "call_sign": "二十六页",
+      "role_key": "sea_turtle",
+      "role_name": "海龟",
+      "role_emoji": "🐢",
+      "role_color": "#7ED9A3",
+      "role_title": "稳健记录官",
+      "first_issue": 1,
+      "appearances": 3,
+      "issue_numbers": [
+        1,
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "full_voyage",
+      "status_label": "全勤续航 · 3 期"
+    },
+    {
+      "team_id": "T08",
+      "team_name": "如我所书解集",
+      "call_sign": "初航鲸",
+      "role_key": "blue_whale",
+      "role_name": "蓝鲸",
+      "role_emoji": "🐋",
+      "role_color": "#4DA8FF",
+      "role_title": "日志架构师",
+      "first_issue": 2,
+      "appearances": 2,
+      "issue_numbers": [
+        2,
+        3
+      ],
+      "latest_issue": 3,
+      "status": "returning",
+      "status_label": "续航 · 2 期"
+    },
+    {
+      "team_id": "T09",
+      "team_name": "小男娘喵喵喵",
+      "call_sign": "浪尖小喵",
+      "role_key": "dolphin",
+      "role_name": "海豚",
+      "role_emoji": "🐬",
+      "role_color": "#6FD3FF",
+      "role_title": "跃浪小甜心",
+      "first_issue": 3,
+      "appearances": 1,
+      "issue_numbers": [
+        3
+      ],
+      "latest_issue": 3,
+      "status": "newcomer",
+      "status_label": "新入港 · 第 3 期"
+    }
+  ]
+}

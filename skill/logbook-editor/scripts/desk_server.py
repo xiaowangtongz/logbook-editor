@@ -44,7 +44,7 @@ from quick_editor import QuickEditorError, quick_induct
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "2.3"
+VERSION = "2.4"
 ADMIN_COOKIE = "logbook_admin"
 ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
@@ -693,6 +693,35 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self._send(200, data, "application/javascript; charset=utf-8")
                 return
+            # v2.4 · 航海档案室：公开只读的多期连载时间线、跨期角色名册与往期样刊回看。
+            if path in ("/archive", "/archive/"):
+                try:
+                    data = (TEMPLATES / "archive.template.html").read_bytes()
+                except OSError:
+                    self._html(503, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>航海档案室模板缺失。</p>")
+                    return
+                self._page(data)
+                return
+            if path == "/api/archive":
+                try:
+                    obj = json.loads((Path(self.server.archive_dir) / "manifest.json").read_text(encoding="utf-8-sig"))
+                    if not isinstance(obj, dict) or not isinstance(obj.get("issues"), list):
+                        raise ValueError("bad manifest")
+                except Exception:
+                    self._json(404, {"ok": False, "error": "航海档案室尚未整理好，请稍后再来。"})
+                    return
+                self._json(200, obj)
+                return
+            archived = re.fullmatch(r"/archive/(issue-\d{2})\.html", path)
+            if archived:
+                try:
+                    archived_file = Path(self.server.archive_dir) / archived.group(1) / "index.html"
+                    if not archived_file.is_file():
+                        raise FileNotFoundError(str(archived_file))
+                    self._page(archived_file.read_bytes())
+                except OSError:
+                    self._html(404, "<!doctype html><meta charset='utf-8'><p style='padding:32px'>这一期原件不在架上。</p>")
+                return
             if path == "/api/health":
                 self._json(200, {"ok": True, "service": "logbook-desk", "version": VERSION})
                 return
@@ -867,6 +896,7 @@ def main() -> int:
     parser.add_argument("--public-url", default=None, help="v2.0 云端模式：公网基址，如 https://logbook.example.com（启用管理员登录，二维码使用此地址）")
     parser.add_argument("--admin-password", default=None, help="云端管理员口令；也可用环境变量 LOGBOOK_ADMIN_PASSWORD，避免出现在命令历史中")
     parser.add_argument("--source-archive", type=Path, default=None, help="v2.2 快速入册：当前已发布样刊的 archive JSON；默认取 --site 同目录的 archive-current.json")
+    parser.add_argument("--archive-dir", type=Path, default=None, help="v2.4 航海档案室：归档目录（manifest.json 与 issue-NN/index.html）；默认取 --site 所在站点目录的上一级目录下的 archive")
     args = parser.parse_args()
 
     if not DAY_RE.match(args.day):
@@ -917,6 +947,7 @@ def main() -> int:
     httpd.edition_path = httpd.site_path.with_name("edition.json")
     httpd.source_archive_path = args.source_archive.resolve() if args.source_archive else httpd.site_path.with_name("archive-current.json")
     httpd.editor_lock = threading.Lock()
+    httpd.archive_dir = args.archive_dir.resolve() if args.archive_dir else (httpd.site_path.parent.parent / "archive")
     httpd.day = args.day
     httpd.net_info = net_info
     actual_port = httpd.server_address[1]

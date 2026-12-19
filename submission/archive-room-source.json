@@ -1,0 +1,38 @@
+{
+  "output": "archive-room",
+  "issues": [
+    {
+      "archive": "../demo/archive-01.json",
+      "html": "../demo/index.html",
+      "archive_issue_no": 1,
+      "engine_label": "创刊初版 · 早期样式",
+      "engine_kind": "founding_edition",
+      "summary": "灯塔第一次点起来。六支队伍把名字写上海图，也把各自的那片海带到了甲板上。",
+      "verified_quotes": 17,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "archive": "native-run/archive-02.json",
+      "html": "native-run/site/index.html",
+      "archive_issue_no": 2,
+      "engine_label": "AStudio Spark-X2.6 · 原生第二期",
+      "engine_kind": "astudio_spark",
+      "summary": "新船入港：初航鲸第一次亮相。七盏灯里有六盏照着老朋友，一盏留给新来的航迹。",
+      "verified_quotes": 18,
+      "errors": 0,
+      "warnings": 0
+    },
+    {
+      "archive": "refined-03/archive-03.json",
+      "html": "refined-03/site/index.html",
+      "archive_issue_no": 3,
+      "engine_label": "Spark-X2.6 · AStudio 原生精修",
+      "engine_kind": "astudio_spark_x26",
+      "summary": "七盏旧灯照常，新艇「浪尖小喵」循着一句真心话入港。旧航迹原样保留，新一页由 Spark 原生精修。",
+      "verified_quotes": 19,
+      "errors": 0,
+      "warnings": 0
+    }
+  ]
+}
