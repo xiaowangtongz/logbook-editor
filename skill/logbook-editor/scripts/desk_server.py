@@ -44,7 +44,7 @@ from quick_editor import QuickEditorError, quick_induct
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "2.4"
+VERSION = "2.4.1"
 ADMIN_COOKIE = "logbook_admin"
 ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），
@@ -372,9 +372,20 @@ def with_nav(html: bytes, admin: bool = False, live: bool = False) -> bytes:
     marker = b"</body>"
     at = html.lower().rfind(marker)
     script = (b'\n<script>window.__LOGBOOK_ADMIN__=true;</script>\n' if admin else b'') + (b'<script src="/live.js" defer></script>\n' if live else b'') + b'<script src="/nav.js" defer></script>\n'
+    # 公网统一备案公示：已自带精致页脚的页面用 data-logbook-icp="owned" 标明，避免重复注入。
+    legal = b""
+    if b'data-logbook-icp="owned"' not in html:
+        legal = (
+            '\n<footer data-logbook-icp="global" style="position:relative;z-index:3;padding:18px 16px 26px;text-align:center;'
+            "font:11px/1.85 'Microsoft YaHei','PingFang SC',sans-serif;letter-spacing:.04em;color:#829b9f;background:transparent;\">"
+            '<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" '
+            'style="color:#a9c7c3;text-decoration:none;border-bottom:1px solid rgba(127,227,224,.28);padding-bottom:1px;">'
+            '鲁ICP备2026079413号</a><span> · 航海日志 · 公网服务 xiao-wang-tz.cn</span></footer>\n'
+        ).encode("utf-8")
+    injection = legal + script
     if at == -1:
-        return html + script
-    return html[:at] + script + html[at:]
+        return html + injection
+    return html[:at] + injection + html[at:]
 
 
 class Handler(BaseHTTPRequestHandler):

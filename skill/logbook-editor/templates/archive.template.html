@@ -162,13 +162,16 @@ button{color:inherit}
 .foot-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:11px;font-weight:700;color:#cdd8ca;letter-spacing:.04em}
 .foot-links a:hover{color:#ffe1a0}
 .foot-fine{margin-top:24px;font-family:var(--mono);font-size:8.5px;line-height:1.8;letter-spacing:.06em;color:#5e8086}
+.icp-line{margin-top:8px;font-family:var(--sans);font-size:10px;line-height:1.9;letter-spacing:.045em;color:#7f9da0}
+.icp-line a{color:#a9c7c3;border-bottom:1px solid rgba(127,227,224,.28);padding-bottom:1px;transition:color .2s,border-color .2s}
+.icp-line a:hover{color:#dff5ef;border-color:rgba(127,227,224,.65)}
 .noscript{margin:30px 0;padding:24px;border:1px solid rgba(242,200,121,.3);border-radius:16px;color:#e1d7bc;background:rgba(0,0,0,.2);text-align:center;line-height:1.9}
 @media(max-width:980px){.hero{grid-template-columns:1fr;gap:8px;padding-top:42px}.hero-side{min-height:0;order:2}.seal{width:min(260px,68vw)}.seal-core strong{font-size:61px}.hero-lead{font-size:13px}.timeline{grid-template-columns:1fr;max-width:620px;margin:0 auto;gap:15px}.timeline::before{display:none}.issue-summary{min-height:0}.issue-top{min-height:58px}.crew-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
 @media(max-width:640px){.arc-wrap{padding-left:15px;padding-right:15px}.arc-top{padding:18px 0 12px;font-size:8.5px;gap:5px 10px;letter-spacing:.12em}.hero{padding-top:34px;padding-bottom:28px}.hero h1{font-size:clamp(40px,12vw,55px)}.hero-lead{font-size:12.5px;line-height:1.95;margin-top:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:15px 13px 13px;border-radius:14px}.stat b{font-size:34px}.stat p{font-size:10px}.stat-top{font-size:7.5px}.hero-foot{font-size:9.5px}.section{padding-top:48px}.sec-head h2{font-size:29px}.sec-head p:last-child{font-size:11.5px;padding:0 4px}.issue{padding-left:16px;padding-right:16px;border-radius:20px}.issue h3{font-size:24px}.crew-tools{gap:11px}.searchbox{flex-basis:100%;max-width:none}.crew-grid{grid-template-columns:1fr}.crew-card{padding:15px 14px 13px}.dormant{padding:18px 15px;border-radius:18px}.dormant-roles{justify-content:flex-start}.arc-footer{padding-bottom:104px}.foot-brand{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body data-logbook-icp="owned">
 <div class="arc-wrap">
   <div class="arc-top"><span class="arc-brand"><i></i><b>LOGBOOK ARCHIVE</b> · 航海档案室</span><span>连载存档 / <b>HACKFLOWS S1 · 48H 群像连载</b></span></div>
   <header class="hero">
@@ -203,7 +206,7 @@ button{color:inherit}
     </section>
   </main>
 </div>
-<footer class="arc-footer"><div class="arc-wrap"><div class="foot-main"><div><div class="foot-brand">航海日志<small>LOGBOOK · EDITORIAL DESK</small></div><div class="foot-links"><a href="/">今日样刊 ↗</a><a href="/submit">写今日队志 ↗</a><a href="/cheer">点亮灯塔 ↗</a></div></div><p class="foot-note">档案室只收藏已正式出刊的公开内容：往期 H5 原件、海洋化身设定与经核验的引文数量。投稿原文不在档案室展示；每期的高光引语由校验器逐字比对原始投稿。早期期号保留其当时样式与引擎标识，不用今天的版本重写昨天。</p></div><div class="foot-fine" id="footFine">LOGBOOK ARCHIVE · PUBLIC &amp; READ-ONLY · 航海档案室</div></div></footer>
+<footer class="arc-footer"><div class="arc-wrap"><div class="foot-main"><div><div class="foot-brand">航海日志<small>LOGBOOK · EDITORIAL DESK</small></div><div class="foot-links"><a href="/">今日样刊 ↗</a><a href="/submit">写今日队志 ↗</a><a href="/cheer">点亮灯塔 ↗</a></div></div><p class="foot-note">档案室只收藏已正式出刊的公开内容：往期 H5 原件、海洋化身设定与经核验的引文数量。投稿原文不在档案室展示；每期的高光引语由校验器逐字比对原始投稿。早期期号保留其当时样式与引擎标识，不用今天的版本重写昨天。</p></div><div class="foot-fine" id="footFine">LOGBOOK ARCHIVE · PUBLIC &amp; READ-ONLY · 航海档案室</div><div class="icp-line"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">鲁ICP备2026079413号</a><span> · 公网服务 xiao-wang-tz.cn</span></div></div></footer>
 <noscript><div class="arc-wrap"><div class="noscript">航海档案室需要 JavaScript 来翻开名册。你仍可以前往 <a href="/" style="color:#ffe0a0;text-decoration:underline">今日样刊</a> 阅读当前一期。</div></div></noscript>
 <script>
 (function(){
