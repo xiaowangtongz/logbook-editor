@@ -279,6 +279,25 @@ def render(md_path: Path, out_path: Path):
             add_heading(doc, line[4:].strip(), 3); i += 1; continue
         if line.strip() == "---":
             p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(2); p.paragraph_format.space_after = Pt(3); para_border_bottom(p, "DCE7E8", "5"); i += 1; continue
+        # Fenced plain-text field: render as a soft shaded copy box for easy visual review.
+        if line.strip().startswith("```"):
+            i += 1; block = []
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                block.append(lines[i].rstrip()); i += 1
+            if i < len(lines): i += 1
+            for ln in block:
+                p = doc.add_paragraph()
+                p.paragraph_format.left_indent = Cm(0.25); p.paragraph_format.right_indent = Cm(0.15)
+                p.paragraph_format.space_before = Pt(0); p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.line_spacing = 1.38
+                shade_paragraph(p, "F1F7F6")
+                if ln.strip():
+                    r = p.add_run(ln)
+                    set_run_font(r, size=10.0, color=INK)
+                else:
+                    p.add_run(" ")
+            doc.add_paragraph().paragraph_format.space_after = Pt(1)
+            continue
         # Blockquote group
         if line.startswith(">"):
             group = []
@@ -355,7 +374,7 @@ def render(md_path: Path, out_path: Path):
 def main():
     try: sys.stdout.reconfigure(encoding="utf-8")
     except Exception: pass
-    targets = ["01_作品简介", "02_项目介绍_完整版", "03_一页案例卡_生产版", "04_提交信息速填卡", "06_生产上线与验收记录", "07_PPT路演讲解词_千帆竞发版"]
+    targets = ["01_作品简介", "02_项目介绍_完整版", "03_一页案例卡_生产版", "04_提交信息速填卡", "06_生产上线与验收记录", "07_PPT路演讲解词_千帆竞发版", "08_HackFlows-2026_项目表单填写稿"]
     for stem in targets:
         src = BASE / (stem + ".md"); dst = BASE / (stem + ".docx")
         if not src.exists():
