@@ -214,7 +214,7 @@ def config_document(doc, title):
     # Header
     hp = sec.header.paragraphs[0]
     hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r = hp.add_run("航海日志 · Logbook Editor　｜　生产版 v2.4.1")
+    r = hp.add_run("航海日志 · Logbook Editor　｜　千帆竞发主题版 v2.4.2")
     set_run_font(r, size=8, color=MUTED)
     para_border_bottom(hp, "E2C88E", "4")
     # Footer
@@ -230,7 +230,7 @@ def config_document(doc, title):
     cp.subject = "HackFlows S1 · Agent 赛道 · 开放选题「自由探索」"
     cp.author = "航海日志 · Logbook Editor"
     cp.keywords = "AI Agent, AStudio Skill, Spark-X2.6, 可验证生成, 群像角色卡, 航海日志"
-    cp.comments = "生产版 v2.4.1，基于真实公网系统与原生执行记录整理。"
+    cp.comments = "千帆竞发主题版 v2.4.2，基于真实公网系统与原生执行记录整理。"
 
 
 def add_heading(doc, text, level, first_title=False):

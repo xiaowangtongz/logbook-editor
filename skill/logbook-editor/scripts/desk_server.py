@@ -44,7 +44,7 @@ from quick_editor import QuickEditorError, quick_induct
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
-VERSION = "2.4.1"
+VERSION = "2.4.2"
 ADMIN_COOKIE = "logbook_admin"
 ADMIN_TTL = 12 * 3600
 # 二维码用内置的纯 Python segno（BSD-3-Clause，见 vendor/LICENSE-segno.txt），

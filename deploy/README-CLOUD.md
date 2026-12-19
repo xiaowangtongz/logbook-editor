@@ -1,5 +1,7 @@
 # 航海日志 v2.0 · 云端安全部署手册
 
+> **v2.4.2（2026-12-19）**：主题「千帆竞发」融入 live.js 运行时刊头/实时稿箱饰带、archive.template.html 卷首/时间线/页脚、nav.js 访客目录底部，健康版本2.4.2。仅更新应用模板与版本并重启，未改 Nginx、真实数据、site/index.html/archive 成品或 ICP；生产回归14/14。
+>
 > **v2.4（2026-12-19）**：已上线公开「航海档案室」`/archive`。应用备份 `/opt/logbook/app-v2.3-backup.tar.gz`；新增 `/opt/logbook/archive`（root:root只读，`manifest.json` 与 `issue-01/02/03/index.html`），由 `desk_server --archive-dir` 默认指向 `/opt/logbook/archive`（即站点目录上一级/archive）。归档内容从 `submission/archive-room` 部署；更新应用或档案无需改 Nginx。真实 `day-01.json` 哈希保持 `af4c96be…72a91e` 未动。
 >
 > **v2.3（2026-12-19）**：已上线出刊质检徽章与今日战报复制，应用备份 `/opt/logbook/app-v2.2-backup.tar.gz`。`/opt/logbook/site/quality.json` 保存当前第三期真实校验清单（8卡/19条逐字通过/0错0警，引擎标为离线快速模板非大模型）；快速入册自动重写并备份它。**已完成 Spark-X2.6 High 原生精修并替换最终公网第三期**（主题七灯未熄，一艇新来；T09 海豚·浪尖小喵；旧7卡完全原样）；`site/index.html`、`edition.json`、`archive-current.json`、`quality.json` 同步替换，quality 已标 `astudio_spark_x26`。旧模板版留档 `data/editions/archive-03-quick-template.json` 与 `backups/issue03-quick-*`。

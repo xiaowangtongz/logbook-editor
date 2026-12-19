@@ -8,6 +8,15 @@
 
   var css = [
     '.lbin-section{max-width:1280px;margin:0 auto;padding:42px clamp(16px,4vw,40px) 0;position:relative;z-index:2;}',
+    '.lbin-fleet{position:relative;display:flex;align-items:center;gap:11px;margin:0 0 12px;padding:9px 14px 9px 11px;border-radius:15px;border:1px solid rgba(242,200,121,.24);background:linear-gradient(100deg,rgba(242,200,121,.105),rgba(127,227,224,.045) 58%,rgba(255,255,255,.018));overflow:hidden;box-shadow:0 16px 30px -25px rgba(0,0,0,.9);}',
+    '.lbin-fleet::after{content:"";position:absolute;right:-20px;top:-36px;width:140px;height:100px;border-radius:50%;background:radial-gradient(ellipse,rgba(127,227,224,.12),transparent 68%);pointer-events:none;}',
+    '.lbin-fleet-flag{flex:none;width:37px;height:37px;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(242,200,121,.26);background:radial-gradient(circle at 32% 26%,rgba(242,200,121,.18),rgba(127,227,224,.06));}',
+    '.lbin-fleet-flag svg{display:block;width:28px;height:28px;}',
+    '.lbin-fleet-copy{min-width:0;}',
+    '.lbin-fleet small{display:block;font-family:var(--font-mono);font-size:7.5px;font-weight:700;letter-spacing:.2em;color:#e8bf78;line-height:1.5;}',
+    '.lbin-fleet strong{display:block;margin-top:2px;font-family:var(--font-serif);font-size:13px;font-weight:900;letter-spacing:.065em;line-height:1.55;color:#f8e8c3;overflow-wrap:anywhere;}',
+    '.lbin-fleet strong em{font-style:normal;color:#91e2dc;}',
+    '.lbin-fleet-tag{margin-left:auto;flex:none;padding-left:13px;border-left:1px solid rgba(242,200,121,.21);font-family:var(--font-serif);font-weight:900;font-size:12px;letter-spacing:.17em;color:#f5d48a;white-space:nowrap;}',
     '.lbin-shell{position:relative;overflow:hidden;border-radius:24px;border:1px solid rgba(242,200,121,.28);background:radial-gradient(ellipse 62% 120% at 0% 0%,rgba(127,227,224,.11),transparent 62%),radial-gradient(ellipse 55% 100% at 100% 100%,rgba(242,200,121,.09),transparent 68%),linear-gradient(155deg,rgba(15,49,64,.86),rgba(8,29,42,.9));box-shadow:0 30px 60px -36px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06) inset;padding:clamp(20px,2.7vw,30px) clamp(17px,2.8vw,32px) clamp(16px,2vw,22px);color:#e6dfcb;transition:border-color .35s,box-shadow .35s;}',
     '.lbin-section.lbin-refresh .lbin-shell{border-color:rgba(127,227,224,.62);box-shadow:0 0 42px -12px rgba(127,227,224,.36),0 30px 60px -36px rgba(0,0,0,.9);}',
     '.lbin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;flex-wrap:wrap;}',
@@ -63,14 +72,15 @@
     '.lbin-fab.lbin-ring{animation:lbinRing 1.1s ease-out 2;}',
     '@keyframes lbinRing{0%{box-shadow:0 0 0 0 rgba(127,227,224,.55),0 12px 30px -12px rgba(0,0,0,.8)}100%{box-shadow:0 0 0 13px rgba(127,227,224,0),0 12px 30px -12px rgba(0,0,0,.8)}}',
     '.lbin-offline .lbin-dot{background:#ffb08e;box-shadow:0 0 10px #ffb08e;animation:none;}',
-    '@media(max-width:720px){.lbin-section{padding:32px 16px 0;}.lbin-shell{border-radius:19px;padding:18px 14px 15px;}.lbin-top{gap:13px;}.lbin-stats{width:100%;min-width:0;padding:9px 2px;}.lbin-stat{padding:0 5px;}.lbin-title{font-size:25px;}.lbin-sub{font-size:11.5px;}.lbin-edition .lbin-ed-count{margin-left:0;flex-basis:100%;}.lbin-pcard{align-items:flex-start;flex-wrap:wrap;padding:10px 10px 10px 13px;gap:8px 9px;}.lbin-tag{margin-top:2px;}.lbin-pname{font-size:16px;}.lbin-wait{flex-basis:100%;text-align:left;padding-left:49px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}.lbin-wait b{display:inline;}.lbin-blockhead .lbin-countchip{margin-left:0;}.lbin-fab{right:14px;bottom:80px;padding:8px 11px;font-size:10px;}.lbin-arrival .lbin-ateam{max-width:180px;}}',
+    '@media(max-width:720px){.lbin-section{padding:32px 16px 0;}.lbin-fleet{padding:8px 10px;gap:8px;border-radius:13px;}.lbin-fleet-flag{width:32px;height:32px;border-radius:9px;}.lbin-fleet-flag svg{width:24px;height:24px;}.lbin-fleet strong{font-size:12px;}.lbin-fleet-tag{display:none;}.lbin-shell{border-radius:19px;padding:18px 14px 15px;}.lbin-top{gap:13px;}.lbin-stats{width:100%;min-width:0;padding:9px 2px;}.lbin-stat{padding:0 5px;}.lbin-title{font-size:25px;}.lbin-sub{font-size:11.5px;}.lbin-edition .lbin-ed-count{margin-left:0;flex-basis:100%;}.lbin-pcard{align-items:flex-start;flex-wrap:wrap;padding:10px 10px 10px 13px;gap:8px 9px;}.lbin-tag{margin-top:2px;}.lbin-pname{font-size:16px;}.lbin-wait{flex-basis:100%;text-align:left;padding-left:49px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}.lbin-wait b{display:inline;}.lbin-blockhead .lbin-countchip{margin-left:0;}.lbin-fab{right:14px;bottom:80px;padding:8px 11px;font-size:10px;}.lbin-arrival .lbin-ateam{max-width:180px;}}',
     '@media(prefers-reduced-motion:reduce){.lbin-dot,.lbin-pcard,.lbin-fab.lbin-ring{animation:none!important;}.lbin-fab,.lbin-shell{transition:none!important;}}'
   ].join('\n');
   var style = document.createElement('style'); style.id = 'logbookLiveStyle'; style.textContent = css; document.head.appendChild(style);
 
   var section = document.createElement('section');
   section.className = 'lbin-section'; section.id = 'liveInbox'; section.setAttribute('aria-labelledby', 'lbinTitle');
-  section.innerHTML = '<div class="lbin-shell">' +
+  section.innerHTML = '<div class="lbin-fleet" role="note" aria-label="赛事主题：千帆竞发"><span class="lbin-fleet-flag" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16.2 13V5" stroke="#f2c879" stroke-width="1.3" stroke-linecap="round"/><path d="M14.8 7.2L5.8 21.2h9V7.2z" fill="#f2c879" fill-opacity=".82"/><path d="M17.4 10.2l7.4 11h-7.4v-11z" fill="#7fe3e0" fill-opacity=".72"/><path d="M4.5 24.2c3-1.7 5.6-1.7 8.2 0 2.6 1.7 5.3 1.7 7.8 0 2.2-1.5 4.4-1.7 6.4-.7" stroke="#9eece2" stroke-width="1.15" stroke-linecap="round"/><path d="M8.4 28c2.3-1.2 4.5-1.2 6.7 0 2.2 1.1 4.5 1.1 6.7 0" stroke="#f2c879" stroke-opacity=".48" stroke-width=".9" stroke-linecap="round"/></svg></span><div class="lbin-fleet-copy"><small>HACKFLOWS S1 · 千帆竞发</small><strong>每一面帆都有自己的风，<em>每一支队伍都值得被看见。</em></strong></div><span class="lbin-fleet-tag">千帆竞发</span></div>' +
+    '<div class="lbin-shell">' +
     '<div class="lbin-top"><div class="lbin-intro"><p class="lbin-eyebrow"><span class="lbin-dot"></span>LIVE INBOX · 实时稿箱<span class="lbin-sync">每 3 秒同步</span></p>' +
     '<h2 class="lbin-title" id="lbinTitle">新入港的船，先在这里亮个相。</h2>' +
     '<p class="lbin-sub">稿子已经收到，角色卡要等编辑部正式出刊才入册。这里先让每一支新队被看见——只同步回执信息，不公开未入刊原文。</p></div>' +
@@ -81,6 +91,14 @@
     '<div class="lbin-foot"><span class="lbin-updated">同步状态：<b data-lbin="updated">正在连接收稿台…</b></span><span>收稿台实时公开数据 · 未入刊稿件不会在此公开原文</span></div></div>';
   var wall = document.getElementById('wall');
   if (wall && wall.parentNode === main) main.insertBefore(section, wall); else main.insertBefore(section, main.firstChild);
+  function markTheme() {
+    var strapline = document.getElementById('strapline');
+    if (strapline && strapline.textContent.indexOf('千帆竞发') === -1) strapline.textContent = strapline.textContent.replace('HACKFLOWS S1', 'HACKFLOWS S1 · 千帆竞发');
+  }
+  // H5 的刊头由内联脚本填充；在它之后执行并在 load 兜底，确保主题字样不会被覆盖。
+  document.addEventListener('DOMContentLoaded', markTheme);
+  window.addEventListener('load', markTheme);
+  markTheme();
 
   var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'lbin-fab'; fab.setAttribute('aria-label', '查看实时稿箱');
   fab.innerHTML = '<span class="lbin-dot"></span><span data-lbin="fabtext">实时稿箱</span><span class="lbin-fcount" data-lbin="fabcount">·</span>';

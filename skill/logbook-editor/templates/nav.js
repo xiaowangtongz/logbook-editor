@@ -94,7 +94,7 @@
       '<div class="lb-head"><div><span class="lb-kicker">' + icon('spark') + 'LOGBOOK · ' + (adminView ? 'STUDIO' : 'LIVE') + '</span><div class="lb-brand">航海日志</div><div class="lb-sub">' + (adminView ? '主编的工作台' : '现场入口 · 找到你想去的地方') + '</div></div><button class="lb-close" type="button" aria-label="关闭目录">' + icon('close') + '</button></div>' +
       '<div class="lb-label">' + (adminView ? '管理目录 · ' + (pageName || '现场工作台') : '现场目录 · SAME WI-FI') + '</div>' +
       '<nav class="lb-list" aria-label="页面目录">' + navHtml + '</nav>' +
-      '<div class="lb-foot"><b>' + (adminView ? '管理员视图已启用' : '你已经在现场啦') + '</b>' + (adminView ? '当前页面：' + (pageName || '现场页面') + '　·　按 Esc 关闭<br>管理员登录后才显示完整工作台；访客只看到投稿／应援／样刊入口。' : '写稿、点灯、看角色卡，都在这里。<br>同一 WiFi 的手机直接打开即可；投稿与应援数据会实时出现在大屏。') + '</div>' +
+      '<div class="lb-foot"><b>' + (adminView ? '管理员视图已启用' : '千帆竞发 · 你已经在现场啦') + '</b>' + (adminView ? '当前页面：' + (pageName || '现场页面') + '　·　按 Esc 关闭<br>管理员登录后才显示完整工作台；访客只看到投稿／应援／样刊入口。' : '每一艘认真出航的船都值得被看见。<br>写稿、点灯、看角色卡都在这里；投稿与应援数据会实时出现在大屏。') + '</div>' +
     '</aside>';
 
   var ui = { btn: shadow.querySelector('.lb-btn'), close: shadow.querySelector('.lb-close'), scrim: shadow.querySelector('.lb-scrim'), drawer: shadow.querySelector('.lb-drawer') };
